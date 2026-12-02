@@ -59,6 +59,13 @@ function cleanTime(t) {
   const m = /^(0?[1-9]|1[0-2]):([0-5]\d)\s*(AM|PM)$/i.exec(String(t || "").trim());
   return m ? pad(+m[1]) + ":" + m[2] + " " + m[3].toUpperCase() : null;
 }
+// "2026-11-12T00:00:00" or "12/11/2026"  ->  "12/11/2026"
+function fmtDate(v) {
+  const t = String(v == null ? "" : v).trim();
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+  return m ? m[3] + "/" + m[2] + "/" + m[1] : t;
+}
+const stName = x => String(x.status_name || x.statusname || "").trim();
 const cleanText = (s, max) => String(s || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 
 // Only images from the company's own hosts, small ones only; any problem => null
@@ -93,8 +100,8 @@ async function doBalance(me) {
     firstApprover: h.first_approver || "", finalApprover: h.final_approver || "",
     back: Number(rs.fromc || 0) || 0,
     history: (Array.isArray(h.data) ? h.data : []).slice(0, 60).map(x => ({
-      id: x.id, from: x.fdate, to: x.todate, start: x.starttime, end: x.endtime, half: x.halfday === 1,
-      days: x.totaldays, type: x.typename, reason: x.reason, address: x.addresswhenleave, status: x.status, statusName: x.statusname || "",
+      id: x.id, from: fmtDate(x.fdate), to: fmtDate(x.todate), start: x.starttime, end: x.endtime, half: x.halfday === 1,
+      days: x.totaldays, type: x.typename, reason: x.reason, address: x.addresswhenleave, status: x.status, statusName: stName(x),
     })),
   };
 }
@@ -133,8 +140,8 @@ async function doIom(me) {
   return {
     balance: h.balance ?? "0", firstApprover: h.first_approver || "", finalApprover: h.final_approver || "",
     history: (Array.isArray(h.data) ? h.data : []).slice(0, 60).map(x => ({
-      id: x.id, from: x.fdate, to: x.tdate, start: x.starttime, end: x.endtime, days: x.totaldays, reason: x.reason,
-      status: x.status, statusName: x.statusname || "",
+      id: x.id, from: fmtDate(x.fdate), to: fmtDate(x.tdate || x.todate), start: x.starttime, end: x.endtime, days: x.totaldays, reason: x.reason,
+      status: x.status, statusName: stName(x),
     })),
   };
 }
