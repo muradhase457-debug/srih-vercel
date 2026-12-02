@@ -12,19 +12,23 @@
   $("year").value = now.getFullYear();
   try { $("uid").value = localStorage.getItem("srih_uid") || ""; } catch(e){}
 
+  const NEWAPI = new Set(["balance", "iom", "payslip", "card", "leaveApply", "iomApply"]);
   async function call(page, extra = {}) {
     let res, data;
+    const isNew = NEWAPI.has(page), isApply = /Apply$/.test(page);
     for (let t = 0; t < 2; t++) {
-      res = await fetch(API, { method: "POST", headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({ id: cred.id, pass: cred.pass, sess: cred.sess, page, month: $("month").value, year: $("year").value, ...extra }) });
+      const body = isNew
+        ? { id: cred.id, pass: cred.pass, action: page, month: $("month").value, year: $("year").value, ...extra }
+        : { id: cred.id, pass: cred.pass, sess: cred.sess, page, month: $("month").value, year: $("year").value, ...extra };
+      res = await fetch(isNew ? "/api/hr360" : API, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
       try { data = await res.json(); } catch { throw new Error("Invalid response from server (" + res.status + ")"); }
-      // HRIS only timed out (flaky route): try once more automatically
-      if (!(res.status === 502 && /timeout|reach kora/i.test((data && data.error) || "")) || t === 1) break;
+      // Only reading pages are retried automatically. An Apply is NEVER sent twice.
+      if (isApply || !(res.status === 502 && /timeout|reach kora|Could not reach/i.test((data && data.error) || "")) || t === 1) break;
       const g = $("go"); if (g && g.disabled) g.textContent = "Retrying...";
       await new Promise(r => setTimeout(r, 1200));
     }
     if (!res.ok || data.error) throw new Error(data.error || "Server error");
-    if (data.sess && cred) { cred.sess = data.sess; }   // HRIS session kept in memory only, so the next tabs open fast
+    if (!isNew && data.sess && cred) { cred.sess = data.sess; }   // old HRIS session kept in memory only
     delete data.sess;
     return data;
   }
@@ -83,7 +87,7 @@
     tab = t;
     if (prevTab !== t || force === "first") popBubble(t);
     document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.t === t));
-    $("barCard").style.display = (t === "balance" || t === "trend" || t === "iom" || t === "limit" || t === "profile") ? "none" : "block";
+    $("barCard").style.display = (t === "balance" || t === "trend" || t === "iom" || t === "limit" || t === "profile" || t === "card") ? "none" : "block";
     showErr($("err"), "");
     const ck = t + "|" + (t === "profile" ? "" : key());
     if (cache[ck]) return render(t, cache[ck]);
@@ -108,6 +112,7 @@
     if (t === "iom") return renderIom(d);
     if (t === "limit") return renderLimit(d);
     if (t === "profile") return renderProfile(d);
+    if (t === "card") return renderCard(d);
   }
 
   function mins(t){const m=/(\d{1,2}):(\d{2})\s*([AP]M)?/i.exec(t||"");if(!m)return null;let h=+m[1];if(m[3])h=h%12+(/p/i.test(m[3])?12:0);return h*60+ +m[2]}
@@ -150,17 +155,85 @@
   const HRIS_ORDER = "http://hris.prangroup.com:8686/Pages/ProductPurchase/ProductOrder.aspx";
   const HRIS_IOM = "http://hris.prangroup.com:8686/Pages/Portal/QPersonalIOM.aspx";
 
-  function renderBalance(d) {
-    $("out").innerHTML = `<div class="card">
-      <div class="name">Leave Balance</div>
-      <div class="kv"><span>Balance</span><span>${esc(d.balance||"-")}</span></div>
-      <div class="kv"><span>Entitled</span><span>${esc(d.entitled||"-")}</span></div>
-      <div class="kv"><span>First Approver</span><span>${esc(d.firstApprover||"-")}</span></div>
-      <div class="kv"><span>Final Approver</span><span>${esc(d.finalApprover||"-")}</span></div>
-      <a class="ext" href="${HRIS_LEAVE}" target="_blank" rel="noopener">Apply for leave on HRIS ↗</a></div>
-      <div class="card"><div class="name">Leave history</div>${histCards(d.history)}</div>`;
+  // ======== HR-360 (new portal): Leave, IOM, Salary, Digital Card ========
+  let flash = "";
+  const takeFlash = () => { const f = flash; flash = ""; return f ? `<div class="card okm rise">✅ ${esc(f)}</div>` : ""; };
+  const isoToday = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const dmy = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? m[3] + "/" + m[2] + "/" + m[1] : ""; };
+  const dayDiff = (a, b) => { const x = Date.parse(a + "T00:00:00Z"), y = Date.parse(b + "T00:00:00Z"); return isNaN(x) || isNaN(y) || y < x ? 0 : Math.round((y - x) / 864e5) + 1; };
+  const to12 = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); if (!m) return ""; const h = +m[1]; return String(h % 12 || 12).padStart(2, "0") + ":" + m[2] + " " + (h >= 12 ? "PM" : "AM"); };
+  const stText = r => r.statusName || (String(r.status) === "0" ? "Pending" : (r.status == null || r.status === "" ? "" : "Status " + r.status));
+  function reloadTab() { Object.keys(cache).forEach(k => { if (k.startsWith(tab + "|")) delete cache[k]; }); switchTab(tab, true); }
+
+  function histNew(rows, leave) {
+    if (!rows || !rows.length) return '<p class="sub" style="margin-top:10px">No history found.</p>';
+    return rows.map(r => {
+      const st = stText(r);
+      const time = (leave ? r.half : (r.start && r.end)) && r.start ? r.start + " - " + r.end : "";
+      const meta = [leave && r.type ? "Type: " + r.type : "", time ? "Time: " + time : "", r.days != null && r.days !== "" ? "Total Days: " + r.days : "", leave && r.address ? "Address: " + r.address : ""].filter(Boolean).join(" • ");
+      return `<div class="hcard"><div class="htop"><span>${esc(r.from)}${r.to && r.to !== r.from ? " → " + esc(r.to) : ""}</span>${st ? `<span class="chip ${chipCls(st)}">${esc(st)}</span>` : ""}</div>${r.reason ? `<div class="hrs">${esc(r.reason)}</div>` : ""}<div class="hmeta">${esc(meta)}</div></div>`;
+    }).join("");
   }
 
+  // Nothing is ever sent to HR-360 until the person taps "Yes" on this confirm box
+  function confirmBox(html, onYes) {
+    const c = $("cfm");
+    c.innerHTML = `<div class="cfm"><div class="cfmt">${html}</div><div class="fg"><button class="link" id="cfmNo" type="button">Cancel</button><button id="cfmYes" type="button">Yes, apply</button></div></div>`;
+    $("cfmNo").onclick = () => { c.innerHTML = ""; };
+    $("cfmYes").onclick = async () => {
+      $("cfmYes").disabled = true; $("cfmNo").disabled = true; $("cfmYes").textContent = "Sending...";
+      try { await onYes(); }
+      catch (e) { c.innerHTML = ""; showErr($("fErr"), e.message === "Failed to fetch" ? "Can't reach the server. Check your internet. Your application was NOT confirmed, check History before trying again." : e.message); }
+    };
+    c.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function renderBalance(d) {
+    $("out").innerHTML = takeFlash() + `<div class="card rise">
+      <div class="name">🏖️ Leave Balance</div>
+      <div class="grid" style="grid-template-columns:repeat(4,1fr)">${stat("CL", d.casual, "g") + stat("SL", d.sick, "a") + stat("EL", d.earn, "b") + stat("Carried", d.carried, "p")}</div>
+      <div class="kv" style="margin-top:10px"><span>Entitled</span><span>CL ${esc(d.totCasual)} · SL ${esc(d.totSick)} · EL ${esc(d.totEarn)}</span></div>
+      <div class="kv"><span>First Approver</span><span>${esc(d.firstApprover || "-")}</span></div>
+      <div class="kv"><span>Final Approver</span><span>${esc(d.finalApprover || "-")}</span></div></div>
+    <div class="card rise" style="--d:.08s">
+      <div class="name">✍️ Apply for leave</div>
+      <div class="fg"><div><label>From</label><input type="date" id="lvS" value="${isoToday()}"></div><div><label>To</label><input type="date" id="lvE" value="${isoToday()}"></div></div>
+      <label>Leave type</label>
+      <select id="lvT"><option value="">Select leave type</option><option value="2">Casual Leave</option><option value="3">Sick Leave</option><option value="5">Earned Leave</option></select>
+      <label class="chk"><input type="checkbox" id="lvH"> Half day</label>
+      <div class="fg" id="lvTime" hidden><div><label>In time</label><input type="time" id="lvI" value="09:00"></div><div><label>Out time</label><input type="time" id="lvO" value="17:00"></div></div>
+      <label>Reason</label><input id="lvR" maxlength="250" placeholder="Reason">
+      <label>Address when on leave</label><input id="lvA" maxlength="250" placeholder="Address when on leave">
+      <div class="sub" id="lvDays" style="margin-top:10px"></div>
+      <div class="err" id="fErr"></div>
+      <button id="lvGo" type="button">Apply</button>
+      <div id="cfm"></div></div>
+    <div class="card rise" style="--d:.16s"><div class="name">Leave history</div>${histNew(d.history, true)}</div>`;
+    countUp("#out .stat b");
+    const S = $("lvS"), E = $("lvE"), H = $("lvH");
+    const days = () => H.checked ? 0.5 : dayDiff(S.value, E.value);
+    const upd = () => {
+      if (H.checked) { E.value = S.value; }
+      E.disabled = H.checked; $("lvTime").hidden = !H.checked;
+      if (!H.checked && E.value < S.value) E.value = S.value;
+      $("lvDays").textContent = "Total " + days() + " day(s)";
+    };
+    [S, E, H].forEach(x => x.addEventListener("change", upd)); upd();
+    $("lvGo").onclick = () => {
+      showErr($("fErr"), "");
+      const type = $("lvT").value, reason = $("lvR").value.trim(), addr = $("lvA").value.trim(), n = days();
+      if (!S.value || !E.value || n < 1 && !H.checked) return showErr($("fErr"), "Please pick valid dates");
+      if (!type) return showErr($("fErr"), "Please choose a leave type");
+      if (type === "3" && n > 1) return showErr($("fErr"), "Sick leave for more than 1 day needs a document. Please apply on the HR-360 site for this.");
+      if (H.checked && (!$("lvI").value || !$("lvO").value)) return showErr($("fErr"), "Half day needs in/out time");
+      const tn = $("lvT").options[$("lvT").selectedIndex].text;
+      confirmBox(`<b>${esc(tn)}</b><br>${esc(dmy(S.value))}${E.value !== S.value ? " → " + esc(dmy(E.value)) : ""} · ${n} day(s)${H.checked ? " (half day)" : ""}${reason ? "<br>" + esc(reason) : ""}<br><small>This will be sent to HR-360 for approval.</small>`, async () => {
+        const r = await call("leaveApply", { start: S.value, end: E.value, type, half: H.checked, inTime: to12($("lvI").value), outTime: to12($("lvO").value), reason, address: addr });
+        flash = r.message || "Leave application saved";
+        reloadTab();
+      });
+    };
+  }
   function renderLimit(d) {
     const stores = (d.stores || []).map(x => `<span style="display:inline-block;margin:4px 6px 0 0;padding:6px 11px;border-radius:99px;font-size:11.5px;font-weight:800;border:1.5px solid var(--line);background:var(--in)">${esc(x.name)}</span>`).join("");
     $("out").innerHTML = `<div class="card rise">
@@ -174,29 +247,68 @@
   }
 
   function renderIom(d) {
-    $("out").innerHTML = `<div class="card"><div class="name">IOM history</div>${histCards(d)}
-      <a class="ext" href="${HRIS_IOM}" target="_blank" rel="noopener">Apply for IOM on HRIS ↗</a></div>`;
+    $("out").innerHTML = takeFlash() + `<div class="card rise">
+      <div class="name">🕘 IOM</div>
+      <div class="grid" style="grid-template-columns:1fr">${stat("IOM History", d.balance, "b")}</div>
+      <div class="kv" style="margin-top:10px"><span>First Approver</span><span>${esc(d.firstApprover || "-")}</span></div>
+      <div class="kv"><span>Final Approver</span><span>${esc(d.finalApprover || "-")}</span></div></div>
+    <div class="card rise" style="--d:.08s">
+      <div class="name">✍️ Apply for IOM</div>
+      <div class="fg"><div><label>From</label><input type="date" id="imS" value="${isoToday()}"></div><div><label>To</label><input type="date" id="imE" value="${isoToday()}"></div></div>
+      <div class="fg"><div><label>Start time</label><input type="time" id="imI" value="09:00"></div><div><label>End time</label><input type="time" id="imO" value="17:00"></div></div>
+      <label>Reason</label><input id="imR" maxlength="250" placeholder="Reason">
+      <div class="sub" id="imDays" style="margin-top:10px"></div>
+      <div class="err" id="fErr"></div>
+      <button id="imGo" type="button">Apply</button>
+      <div id="cfm"></div></div>
+    <div class="card rise" style="--d:.16s"><div class="name">IOM history</div>${histNew(d.history, false)}</div>`;
+    countUp("#out .stat b");
+    const S = $("imS"), E = $("imE");
+    const upd = () => { if (E.value < S.value) E.value = S.value; $("imDays").textContent = "Total " + dayDiff(S.value, E.value) + " day(s)"; };
+    [S, E].forEach(x => x.addEventListener("change", upd)); upd();
+    $("imGo").onclick = () => {
+      showErr($("fErr"), "");
+      const reason = $("imR").value.trim(), n = dayDiff(S.value, E.value);
+      if (!n) return showErr($("fErr"), "Please pick valid dates");
+      if (!$("imI").value || !$("imO").value) return showErr($("fErr"), "Start and end time needed");
+      if (!reason) return showErr($("fErr"), "Please write a reason");
+      confirmBox(`<b>IOM</b><br>${esc(dmy(S.value))}${E.value !== S.value ? " → " + esc(dmy(E.value)) : ""} · ${esc(to12($("imI").value))} - ${esc(to12($("imO").value))}<br>${esc(reason)}<br><small>This will be sent to HR-360 for approval.</small>`, async () => {
+        const r = await call("iomApply", { start: S.value, end: E.value, inTime: to12($("imI").value), outTime: to12($("imO").value), reason });
+        flash = r.message || "IOM application saved";
+        reloadTab();
+      });
+    };
   }
-
   function renderPayslip(d) {
-    const num = x => parseFloat(String(x == null ? "" : x).replace(/,/g, "")) || 0;
-    const fmt = n => n.toLocaleString("en-US", {maximumFractionDigits: 2});
+    const fmt = n => (+n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const A = d.allowance || [], D = d.deduction || [];
-    const sumA = A.reduce((t, r) => t + num(r.amount), 0), sumD = D.reduce((t, r) => t + num(r.amount), 0);
-    const totA = num(d.totalAllowance) ? d.totalAllowance : fmt(sumA);
-    const totD = num(d.totalDeduction) ? d.totalDeduction : fmt(sumD);
-    const net = num(d.net) ? d.net : fmt(num(totA) - num(totD));
-    const rows = a => a.map(r => `<div class="kv"><span>${esc(r.name)}</span><span>${esc(r.amount)}</span></div>`).join("") || '<div class="kv"><span>-</span><span></span></div>';
+    const rows = a => a.map(r => `<div class="kv"><span>${esc(r.name)}</span><span>${fmt(r.amount)}</span></div>`).join("") || '<div class="kv"><span>-</span><span></span></div>';
     const tot = (l, v) => `<div class="kv" style="border-bottom:0;border-top:2px solid var(--gold);margin-top:4px"><span><b>${l}</b></span><span style="font-size:16px">${esc(v)}</span></div>`;
     $("out").innerHTML = `<div class="card">
-      <div class="name">${esc(d.name||"Salary")}</div>
-      <div class="sub">${esc(d.title||"")}${d.department?" • "+esc(d.department):""}${d.attendance?" • Attendance: "+esc(d.attendance):""}</div>
-      <div class="grid" style="grid-template-columns:repeat(3,1fr)">${stat("Allowance",totA,"g")+stat("Deduction",totD,"r")+stat("Net",net,"b")}</div>
-      <h4>Allowance</h4>${rows(A)}${tot("Total Allowance", totA)}${(d.words && d.words.length) ? `<div class="sub" style="text-align:right;margin-top:6px">As written by HRIS</div>` + d.words.map(x => `<div class="pwl">${esc(x)}</div>`).join("") : ""}
-      <h4>Deduction</h4>${rows(D)}${tot("Total Deduction", totD)}</div>`;
+      <div class="name">${esc(d.name || "Salary")}</div>
+      <div class="sub">Allowance &amp; Deduction · ${esc(MONTHS[(+d.month || 1) - 1])} ${esc(d.year)}${d.department ? " • " + esc(d.department) : ""}${d.attendance ? " • Attendance: " + esc(d.attendance) : ""}</div>
+      <div class="grid" style="grid-template-columns:repeat(3,1fr)">${stat("Allowance", fmt(d.totalAllowance), "g") + stat("Deduction", fmt(d.totalDeduction), "r") + stat("Net pay", fmt(d.net), "b")}</div>
+      <h4>Allowance</h4>${rows(A)}${tot("Total Allowance", fmt(d.totalAllowance))}
+      <h4>Deduction</h4>${rows(D)}${tot("Total Deduction", fmt(d.totalDeduction))}
+      ${(+d.bank || +d.cash) ? `<div class="kv" style="margin-top:10px"><span>Bank pay</span><span>${fmt(d.bank)}</span></div><div class="kv"><span>Cash pay</span><span>${fmt(d.cash)}</span></div>` : ""}
+      ${d.words ? `<div class="sub" style="text-align:right;margin-top:8px">${esc(d.words)}</div>` : ""}</div>`;
   }
 
-
+  function renderCard(d) {
+    const photo = IMG_OK.test(d.photo || "") ? d.photo : "", logo = IMG_OK.test(d.logo || "") ? d.logo : "";
+    const row = (l, v) => `<div class="cdr"><span>${l}</span><b>${esc(v || "—")}</b></div>`;
+    $("out").innerHTML = `<div class="card rise">
+      <div class="name">🪪 Digital Card</div>
+      <div class="idc">
+        <div class="idband"></div>
+        ${logo ? `<img class="idlogo" alt="" src="${logo}">` : '<div class="idlogo2">PRAN-RFL GROUP</div>'}
+        <div class="idph"${photo ? ` style="background-image:url(${photo})"` : ""}>${photo ? "" : "No photo"}</div>
+        <div class="idnm">${esc(d.name || "—")}</div>
+        <div class="idrows">${row("Staff ID", d.staffId) + row("Desig", d.designation) + row("Dept", d.department) + row("NID", d.nid) + row("Blood Group", d.blood)}</div>
+        <div class="idbc">${d.barcode ? window.code128(d.barcode, 62) : '<p class="sub">No barcode on file</p>'}</div>
+      </div>
+      <p class="note">Show this card at entry points when asked. The barcode can be scanned from your phone screen, so keep your screen brightness up for a quick scan.</p></div>`;
+  }
   function renderTrend(d) {
     const ms = d.months || [];
     const rows = ms.map(m => {
