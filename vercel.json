@@ -5,6 +5,9 @@
   "functions": {
     "api/hris.js": {
       "maxDuration": 60
+    },
+    "api/hr360.js": {
+      "maxDuration": 60
     }
   },
   "headers": [

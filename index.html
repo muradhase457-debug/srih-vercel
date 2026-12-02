@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="/css/bubble.css?v=1">
 <link rel="stylesheet" href="/css/components.css?v=1">
 <link rel="stylesheet" href="/css/profile.css?v=1">
+<link rel="stylesheet" href="/css/hr360.css?v=1">
 <link rel="preload" as="image" href="/hero.webp" type="image/webp">
 </head>
 <body>
@@ -70,7 +71,7 @@
     <input id="pwd" type="password" placeholder="Password" autocomplete="current-password">
     <button id="go">Login</button>
     <div class="err" id="loginErr"></div>
-    <p class="note">🔒 Your ID and password are never saved. They are only sent to sign in to HRIS. This site is view-only and never applies or saves anything.</p>
+    <p class="note">🔒 Your ID and password are never saved. They are only sent to sign in to HRIS. Leave and IOM are sent to HR-360 only after you tap “Yes, apply”. Everything else is view-only.</p>
   </div>
 
   <!-- APP -->
@@ -84,6 +85,7 @@
       <button class="tab" data-t="limit" data-c="#fde7b0">🛒 Limit</button>
       <button class="tab" data-t="iom" data-c="#fbd0dc">🕘 IOM</button>
       <button class="tab" data-t="profile" data-c="#c9f0e0">👤 Profile</button>
+      <button class="tab" data-t="card" data-c="#d4e4ff">🪪 Card</button>
     </div><div class="drop" id="drop" aria-hidden="true"></div></div>
     <div class="card" id="barCard">
       <div class="bar">
@@ -98,7 +100,8 @@
   </div>
 </div>
 
-<script src="/js/app.js?v=1"></script>
+<script src="/js/code128.js?v=1"></script>
+<script src="/js/app.js?v=2"></script>
 
 <script src="/js/machine.js?v=1"></script>
 <script src="/js/glass.js?v=1"></script>
