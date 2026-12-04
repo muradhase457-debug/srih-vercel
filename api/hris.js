@@ -674,8 +674,8 @@ module.exports = async (req, res) => {
     const ec = e && e.cause && e.cause.code;
     const msg = e instanceof UserError ? e.message
       : (ec === "UND_ERR_CONNECT_TIMEOUT" || ec === "ETIMEDOUT" || ec === "ECONNREFUSED")
-        ? "HRIS server ekhon reach kora jachche na (timeout). Kichukkhon por abar try korun. [" + ec + "]"
-        : "HRIS reach kora jachche na: " + (ec ? ec : e.message);
+        ? "The HRIS server is not reachable right now (timeout). Please try again in a little while. [" + ec + "]"
+        : "Could not reach HRIS: " + (ec ? ec : e.message);
     return res.status(code).json({ error: msg });
   }
 };

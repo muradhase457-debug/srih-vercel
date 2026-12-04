@@ -1,5 +1,5 @@
 // Vercel Function: PRAN-RFL HRIS attendance proxy
-// ID/Password kothao store ba log hoy na.
+// The ID and password are never stored or logged.
 
 const HRIS_BASE = "http://hris.prangroup.com:8686";
 const LOGIN_URL = HRIS_BASE + "/Login.aspx";
@@ -79,7 +79,7 @@ module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
 
   const { id, pass, month, year } = req.body || {};
-  if (!id || !pass) return res.status(400).json({ error: "ID/Password dao" });
+  if (!id || !pass) return res.status(400).json({ error: "Enter your ID and password" });
 
   try {
     const jar = {};
@@ -92,7 +92,7 @@ module.exports = async (req, res) => {
     const passField = ins.find(i => i.type === "password" && i.name);
     const btn = ins.find(i => (i.type === "submit" || i.type === "button" || i.type === "image") && i.name);
     if (!userField || !passField) {
-      return res.status(502).json({ error: "Form pai ni. Status: " + r1.status + " | Inputs: " + ins.map(i => i.type + ":" + i.name).join(", ") + " | Page: " + text(h1).slice(0, 250) });
+      return res.status(502).json({ error: "Could not find the login form. Status: " + r1.status + " | Inputs: " + ins.map(i => i.type + ":" + i.name).join(", ") + " | Page: " + text(h1).slice(0, 250) });
     }
 
     const form = new URLSearchParams({ ...hiddenFields(h1), [userField.name]: id, [passField.name]: pass });
@@ -107,13 +107,13 @@ module.exports = async (req, res) => {
     updateJar(r2, jar);
     const h2 = r2.status === 200 ? await r2.text() : "";
     if (r2.status === 200 && /type\s*=\s*["']?password/i.test(h2)) {
-      return res.status(401).json({ error: "Login failed: ID ba Password vul" });
+      return res.status(401).json({ error: "Login failed: wrong ID or password" });
     }
 
     // 3) Attendance page
     const r3 = await get(ATTENDANCE_URL, jar);
     let h3 = await r3.text();
-    if (r3.status >= 300 && r3.status < 400) return res.status(401).json({ error: "Login hoy ni (redirect)" });
+    if (r3.status >= 300 && r3.status < 400) return res.status(401).json({ error: "Login did not complete (redirected)" });
 
     // 4) Year/Month select + Show
     if (month && year) {
@@ -143,9 +143,9 @@ module.exports = async (req, res) => {
     }
 
     const data = parseAttendance(h3);
-    if (!data.rows.length) return res.status(502).json({ error: "Attendance data pailam na (page format alada hote pare)" });
+    if (!data.rows.length) return res.status(502).json({ error: "Could not find attendance data (the page format may have changed)" });
     return res.status(200).json(data);
   } catch (e) {
-    return res.status(502).json({ error: "HRIS reach kora jachche na: " + (e.cause && e.cause.code ? e.cause.code : e.message) });
+    return res.status(502).json({ error: "Could not reach HRIS: " + (e.cause && e.cause.code ? e.cause.code : e.message) });
   }
 };

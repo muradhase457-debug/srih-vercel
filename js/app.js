@@ -8,8 +8,10 @@
   let tab = "attendance";
   let cache = {};
 
-  $("month").innerHTML = MONTHS.map((m,i)=>`<option value="${i+1}" ${i===now.getMonth()?"selected":""}>${m}</option>`).join("");
-  $("year").value = now.getFullYear();
+  // Attendance cycle: the 26th of one month to the 25th of the next. From the 26th on, we are already in the next cycle.
+  const cyc = now.getDate() >= 26 ? new Date(now.getFullYear(), now.getMonth() + 1, 1) : now;
+  $("month").innerHTML = MONTHS.map((m,i)=>`<option value="${i+1}" ${i===cyc.getMonth()?"selected":""}>${m}</option>`).join("");
+  $("year").value = cyc.getFullYear();
   try { $("uid").value = localStorage.getItem("srih_uid") || ""; } catch(e){}
 
   const NEWAPI = new Set(["balance", "iom", "payslip", "card", "leaveApply", "iomApply"]);
@@ -23,7 +25,7 @@
       res = await fetch(isNew ? "/api/hr360" : API, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
       try { data = await res.json(); } catch { throw new Error("Invalid response from server (" + res.status + ")"); }
       // Only reading pages are retried automatically. An Apply is NEVER sent twice.
-      if (isApply || !(res.status === 502 && /timeout|reach kora|Could not reach/i.test((data && data.error) || "")) || t === 1) break;
+      if (isApply || !(res.status === 502 && /timeout|not reachable|Could not reach/i.test((data && data.error) || "")) || t === 1) break;
       const g = $("go"); if (g && g.disabled) g.textContent = "Retrying...";
       await new Promise(r => setTimeout(r, 1200));
     }
@@ -92,7 +94,7 @@
     showErr($("err"), "");
     const ck = t + "|" + (t === "profile" ? "" : key());
     if (cache[ck]) return render(t, cache[ck]);
-    $("out").innerHTML = '<div class="loading">Loading...</div>';
+    $("out").innerHTML = window.loaderHtml ? window.loaderHtml(t) : '<div class="loading">Loading...</div>';
     try {
       const d = await call(t);
       cache[ck] = d;
@@ -128,7 +130,7 @@
     let acc=0;const arcs=seg.map(x=>{const l=C*x[0]/tot,o=acc*360/tot-90;acc+=x[0];return `<circle cx="70" cy="70" r="54" fill="none" stroke-width="14" stroke-linecap="round" stroke="var(${x[1]})" stroke-dasharray="0 ${C}" data-d="${Math.max(l-g,.1)} ${C}" transform="rotate(${o} 70 70)"/>`}).join("");
     const td=String(now.getDate()).padStart(2,"0")+"/"+String(now.getMonth()+1).padStart(2,"0")+"/"+now.getFullYear();
     const tl=rows.map((r,i)=>{const p=String(r.date||"").split("/"),a=mins(r.inTime),b=mins(r.outTime),w=a!=null&&b!=null&&b>a?b-a:0,c=stC(r.status),isT=r.date===td;
-      return `<div class="row${isT?" today":""}" style="--c:var(${isT?"--gold":c});--d:${Math.min(i*.04,1.2)}s"><div class="dt"><b>${esc(p[0]||"")}</b><span>${esc((MONTHS[(+p[1]||1)-1]||"").slice(0,3).toUpperCase())} · ${esc(String(r.day||"").slice(0,3).toUpperCase())}</span></div><div class="mid">${a!=null?esc(r.inTime)+" → "+esc(r.outTime||"–")+(w?`<small>${Math.floor(w/60)}h ${w%60}m kaj</small><div class="hb"><u data-w="${Math.min(100,w/7.2).toFixed(0)}"></u></div>`:""):"—<small>"+esc(r.status||"")+"</small>"}</div><span class="pill" style="background:var(${c})">${esc(r.status)}</span></div>`}).join("");
+      return `<div class="row${isT?" today":""}" style="--c:var(${isT?"--gold":c});--d:${Math.min(i*.04,1.2)}s"><div class="dt"><b>${esc(p[0]||"")}</b><span>${esc((MONTHS[(+p[1]||1)-1]||"").slice(0,3).toUpperCase())} · ${esc(String(r.day||"").slice(0,3).toUpperCase())}</span></div><div class="mid">${a!=null?esc(r.inTime)+" → "+esc(r.outTime||"–")+(w?`<small>${Math.floor(w/60)}h ${w%60}m worked</small><div class="hb"><u data-w="${Math.min(100,w/7.2).toFixed(0)}"></u></div>`:""):"—<small>"+esc(r.status||"")+"</small>"}</div><span class="pill" style="background:var(${c})">${esc(r.status)}</span></div>`}).join("");
     $("out").innerHTML = `<div class="card rise"><div class="me"><div class="av" style="background:url(${(cred && cred.photo) ? cred.photo : (d.photo && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(d.photo)) ? d.photo : photoUrl(s.staffId||(cred&&cred.id))}) center/cover no-repeat,var(--hero) -94px -75px/244px no-repeat"></div><div><div class="name">${esc(s.name||"My Attendance")}</div><div class="sub">Staff ID: ${esc(s.staffId||"-")} • Total Days: ${esc(s.totalDays||"-")}${s.payableDays?" • Payable: "+esc(s.payableDays):""}${s.lateMinutes?" • Late Min: "+esc(s.lateMinutes):""}</div></div></div></div>
       <button class="pbtn rise" id="punchBtn" type="button" style="--d:.06s;margin-bottom:18px"><span class="pi" aria-hidden="true"></span><span>Last 10 day Punch<small>Tap to see your punch terminal history</small></span><span class="pgo" aria-hidden="true">›</span></button>
       <div class="card rise" style="--d:.1s"><div class="sum"><div class="rg"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="54" fill="none" stroke="rgba(127,150,160,.25)" stroke-width="14"/>${arcs}</svg><div class="rc"><b>${P}</b><span>days present</span></div></div><div class="lg">${seg.map(x=>`<div><i style="background:var(${x[1]})"></i>${x[2]} · ${x[0]}</div>`).join("")}</div></div>
@@ -243,7 +245,7 @@
     $("out").innerHTML = `<div class="card rise">
       <div class="name">🛒 Product Order Limit</div>
       <div class="sub">${esc(d.name||"")}${d.staffId?" • "+esc(d.staffId):""}</div>
-      <div class="big" style="color:var(--gold)">৳ ${esc(d.limit)}</div>
+      <div class="big" style="color:var(--gold)">BDT ${esc(d.limit)}</div>
       <div class="sub">Total Limit (HRIS Extras → Product Order)</div>
       ${d.total ? `<div class="kv" style="margin-top:12px"><span>Current order total</span><span>${esc(d.total)}</span></div>` : ""}
       ${stores ? `<h4>Stores</h4>${stores}` : ""}
@@ -332,13 +334,13 @@
     const body = items.map(r => `<tr><td>${esc(r.date.slice(0,10))}<br><span style="color:var(--muted)">${esc(r.date.slice(11,16))}</span></td><td style="white-space:normal">${esc(r.item)}</td><td class="n">${esc(r.qty)}</td><td class="n">${esc(r.amount)}</td></tr>`).join("");
     $("out").innerHTML = `<div class="card">
       <div class="name">Canteen / Purchase</div>
-      <div class="big">৳ ${esc(d.total)}</div>
+      <div class="big">BDT ${esc(d.total)}</div>
       <div class="sub">${items.length} items</div>
       ${opts ? `<label>Sub Head</label><select id="subhead">${opts}</select>` : ""}
       <div class="tw"><table><thead><tr><th>Date</th><th>Item</th><th>Qty</th><th>Amount</th></tr></thead><tbody>${body || '<tr><td colspan="4" style="text-align:center;padding:20px">No data</td></tr>'}</tbody></table></div></div>`;
     const sh = $("subhead");
     if (sh) sh.onchange = async () => {
-      $("out").innerHTML = '<div class="loading">Loading...</div>';
+      $("out").innerHTML = window.loaderHtml ? window.loaderHtml("purchase") : '<div class="loading">Loading...</div>';
       try { const nd = await call("purchase", { subhead: sh.value }); cache["purchase|" + key()] = nd; renderPurchase(nd); }
       catch (e) { showErr($("err"), e.message); }
     };
