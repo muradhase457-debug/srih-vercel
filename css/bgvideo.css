@@ -1,0 +1,15 @@
+/* Video background — two stacked <video>s that cross-fade, GPU-only (opacity), no layout work */
+.bgv-wrap{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#0a2229 center/cover no-repeat;pointer-events:none;contain:strict}
+.bgv-wrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease;will-change:opacity;transform:translateZ(0)}
+.bgv-wrap video.on{opacity:1}
+/* readability veil */
+.bgv-wrap::after{content:"";position:absolute;inset:0;background:var(--veil,rgba(255,255,255,.12))}
+:root{--veil:rgba(255,255,255,.10)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--veil:rgba(3,16,22,.38)}}
+:root[data-theme="dark"]{--veil:rgba(3,16,22,.38)}
+/* the old conic rings sit on top of the page; hide them once the video is the background */
+body.bgv-on::before{display:none}
+/* lighter glass over moving video = no lag on phones */
+body.bgv-on .card,body.bgv-on .brand,body.bgv-on .th{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+@media (prefers-reduced-motion:reduce){.bgv-wrap video{display:none}}
+body.bgv-on .tag{color:var(--ink);text-shadow:0 1px 8px var(--card),0 0 2px var(--card)}
