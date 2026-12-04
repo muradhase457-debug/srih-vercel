@@ -418,7 +418,131 @@ function parseProfile(html) {
   return { staffId: pick("cphMain_tbxStaffID"), name: pick("cphMain_tbxName"), tabs, photoSrcs: photoSrcs.slice(0, 4) };
 }
 
-const PAGE_LIST = ["attendance", "payslip", "purchase", "balance", "trend", "iom", "limit", "photo", "profile", "profilephotos"];
+// ---------- Last 10 day Punch (read-only) ----------
+// The main HRIS Attendance page has a "last 10 days Punch" button that shows a table: Date | Day | Time | TerminalID | CardNo | Attendance.
+// Here we find that control on the page, press ONLY one whose label says "Punch", and read the table that comes back.
+// Nothing is saved, applied or changed. If the list cannot be found, the website falls back to the In/Out times of the Attendance sheet.
+const pad2 = n => String(n).padStart(2, "0");
+function isoDate(s) {
+  s = String(s || "").trim();
+  let m = s.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
+  if (m) return m[1] + "-" + pad2(m[2]) + "-" + pad2(m[3]);
+  m = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+  if (m) return m[3] + "-" + pad2(m[2]) + "-" + pad2(m[1]);
+  return "";
+}
+function timeMins(t) {
+  const m = /(\d{1,2}):(\d{2})(?::\d{2})?\s*([AP]M)?/i.exec(t || "");
+  if (!m) return 0;
+  let h = +m[1];
+  if (m[3]) h = h % 12 + (/p/i.test(m[3]) ? 12 : 0);
+  return h * 60 + +m[2];
+}
+// Reads ONLY a table whose header row has "TerminalID" - so the normal Attendance sheet can never be mistaken for it.
+function parsePunch(html) {
+  const out = [];
+  let map = null, width = 0;
+  for (const tr of String(html || "").match(/<tr[\s\S]*?<\/tr>/gi) || []) {
+    const c = [...tr.matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(m => text(m[1]));
+    if (c.length < 3) continue;
+    if (c.some(x => /terminal/i.test(x)) && c.some(x => /date|time/i.test(x))) {      // header of the punch table
+      const ix = (re, d) => { const i = c.findIndex(x => re.test(x)); return i < 0 ? d : i; };
+      map = { date: ix(/date/i, 0), day: ix(/^day/i, 1), time: ix(/^(punch\s*)?time/i, 2), terminal: ix(/terminal/i, 3), card: ix(/card/i, 4), att: ix(/attend/i, 5) };
+      width = c.length;
+      continue;
+    }
+    if (c.some(x => /^date$/i.test(x)) && c.some(x => /^day$/i.test(x))) { map = null; continue; }   // header of some other table
+    if (!map || c.length !== width) continue;
+    const d = isoDate(c[map.date]);
+    if (!d || !/\d{1,2}:\d{2}/.test(c[map.time] || "")) continue;
+    out.push({ date: d, day: c[map.day] || "", time: c[map.time], terminal: c[map.terminal] || "", card: c[map.card] || "", attendance: c[map.att] || "" });
+  }
+  return out;
+}
+// Only same-site .aspx / .ashx pages are ever opened, and only with GET
+function safeUrl(rel) {
+  try {
+    const u = new URL(String(rel || "").trim(), PAGES.attendance);
+    if (u.origin !== new URL(BASE).origin || !/\.(aspx|ashx)$/i.test(u.pathname)) return "";
+    if (u.pathname.toLowerCase() === new URL(PAGES.attendance).pathname.toLowerCase()) return "";
+    u.hash = "";
+    return u.href;
+  } catch (e) { return ""; }
+}
+function oneTarget(label, tag, isButtonEl) {
+  const href = attr(tag, "href"), click = attr(tag, "onclick"), name = attr(tag, "name");
+  const type = (attr(tag, "type") || (isButtonEl ? "submit" : "")).toLowerCase();
+  const dp = (href + " " + click).match(/__doPostBack\(\s*['"]([^'"]+)['"]/i);
+  if (dp) return { kind: "postback", name: dp[1], label };
+  if ((type === "submit" || type === "image") && name) return { kind: type === "image" ? "image" : "submit", name, value: attr(tag, "value") || label, label };
+  const urls = [href, ...[...click.matchAll(/['"]([^'"]+\.(?:aspx|ashx)[^'"]*)['"]/gi)].map(m => m[1])];
+  for (const u of urls) { const s = safeUrl(u); if (s) return { kind: "get", url: s, label }; }
+  return null;
+}
+const PUNCH_BAD = /apply|save|delete|remove|update|edit|submit|request|approve|reject|cancel|correction|manual/i;
+// Controls on the Attendance page that mention "Punch": the "last 10 days Punch" one first, then "Check Your Punch Terminal", then others
+function punchTargets(html) {
+  html = String(html || "");
+  const out = [], seen = new Set();
+  const add = (t, rank) => {
+    if (!t || PUNCH_BAD.test(t.label)) return;
+    const k = t.kind + "|" + (t.name || t.url);
+    if (seen.has(k)) return; seen.add(k);
+    t.rank = rank != null ? rank : /last\s*10|10\s*day/i.test(t.label) ? 0 : /terminal/i.test(t.label) ? 1 : 2;
+    out.push(t);
+  };
+  for (const tag of html.match(/<input[^>]*>/gi) || []) {
+    const label = attr(tag, "value") || attr(tag, "title");
+    if (/punch/i.test(label)) add(oneTarget(label, tag, false));
+  }
+  for (const m of html.matchAll(/<(a|button)\b([^>]*)>([\s\S]*?)<\/\1>/gi)) {
+    const label = text(m[3]) || attr("<x " + m[2], "title");
+    if (/punch/i.test(label)) add(oneTarget(label, "<" + m[1] + " " + m[2], m[1].toLowerCase() === "button"));
+  }
+  for (const m of html.matchAll(/["'(]([^"'()\s<>]*punch[^"'()\s<>]*?\.(?:aspx|ashx)(?:\?[^"'()\s<>]*)?)["')]/gi)) {
+    const u = safeUrl(m[1]);
+    if (u) add({ kind: "get", url: u, label: "link " + u.split("/").pop().split("?")[0] }, 3);
+  }
+  return out.sort((a, b) => a.rank - b.rank).slice(0, 4);
+}
+async function pressPunch(jar, pageHtml, t) {
+  const f = formFields(pageHtml);
+  if (t.kind === "submit") f[t.name] = t.value;
+  else if (t.kind === "image") { f[t.name + ".x"] = "5"; f[t.name + ".y"] = "5"; }
+  else { f["__EVENTTARGET"] = t.name; f["__EVENTARGUMENT"] = ""; }
+  const r = await post(PAGES.attendance, jar, f);
+  return await r.text();
+}
+async function runPunch(jar) {
+  const r = await get(PAGES.attendance, jar);
+  if (r.status >= 300 && r.status < 400) throw new UserError("Login did not complete (redirected)", 401);
+  const h = await r.text();
+  const tried = [];
+  let rows = parsePunch(h);                                  // 1) the list may already be inside the page
+  if (rows.length) tried.push("page table: " + rows.length);
+  else {
+    const list = punchTargets(h);                            // 2) press the Punch control (read-only)
+    if (!list.length) tried.push("no Punch button found");
+    for (const t of list) {
+      try {
+        let body;
+        if (t.kind === "get") { const g = await get(t.url, jar); body = g.status >= 300 && g.status < 400 ? "" : await g.text(); }
+        else body = await pressPunch(jar, h, t);
+        rows = parsePunch(body);
+        tried.push(t.label + ": " + rows.length);
+      } catch (e) { tried.push(t.label + ": error"); }
+      if (rows.length) break;
+    }
+  }
+  const byKey = new Map();
+  for (const p of rows) { const k = [p.date, p.time, p.terminal].join("|"); const e = byKey.get(k); if (e) e.count++; else byKey.set(k, { ...p, count: 1 }); }
+  let list = [...byKey.values()].sort((a, b) => a.date === b.date ? timeMins(b.time) - timeMins(a.time) : (a.date < b.date ? 1 : -1));
+  const days = new Set([...new Set(list.map(p => p.date))].slice(0, 14));
+  list = list.filter(p => days.has(p.date));
+  return { punches: list, source: list.length ? "hris" : "none", tried };
+}
+
+const PAGE_LIST = ["attendance", "punch", "payslip", "purchase", "balance", "trend", "iom", "limit", "photo", "profile", "profilephotos"];
 
 async function runPage(page, jar, { yr, mo, subhead, srcs }) {
   if (page === "attendance") {
@@ -428,6 +552,8 @@ async function runPage(page, jar, { yr, mo, subhead, srcs }) {
     d.futureAbsent = countFutureAbsent(d.rows);
     return d;
   }
+
+  if (page === "punch") return await runPunch(jar);
 
   if (page === "photo") {   // the logged-in user's own profile photo; loaded in the background, never blocks the data
     const r = await get(PAGES.attendance, jar);

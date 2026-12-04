@@ -1,0 +1,87 @@
+/* ===== Last 10 day Punch: the history prints out of a time-clock slot, every punch is stamped onto the ticket ===== */
+.pbtn{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:12px 16px;text-align:left;cursor:pointer;
+ border-radius:20px;border:1.5px solid color-mix(in srgb,var(--gold) 70%,transparent);color:var(--ink);font:800 14px system-ui,sans-serif;
+ background:linear-gradient(135deg,var(--card),color-mix(in srgb,var(--teal) 14%,var(--card)));box-shadow:0 12px 20px -10px var(--sh),inset 0 1px 0 rgba(255,255,255,.4);
+ transition:transform .35s cubic-bezier(.3,1.5,.5,1),box-shadow .35s}
+.pbtn:active{transform:scale(.97,.94)}
+.pbtn:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.pbtn .pi{flex:none;position:relative;width:42px;height:42px;border-radius:12px;background:var(--teal);display:grid;place-items:center;overflow:hidden}
+.pbtn .pi::before{content:"";position:absolute;left:7px;right:7px;top:9px;height:5px;border-radius:3px;background:rgba(0,0,0,.45)}
+.pbtn .pi::after{content:"";position:absolute;left:11px;right:11px;top:12px;height:22px;border-radius:2px;background:#fff;transform:translateY(-3px);animation:pbi 2.2s ease-in-out 2}
+@keyframes pbi{0%,20%{transform:translateY(-14px)}60%,100%{transform:translateY(2px)}}
+.pbtn small{display:block;margin-top:2px;font:700 11.5px system-ui,sans-serif;color:var(--muted)}
+.pbtn .pgo{margin-left:auto;font-size:20px;color:var(--teal)}
+
+.pov{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;overscroll-behavior:contain;
+ padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(24px + env(safe-area-inset-bottom,0px));
+ background:rgba(4,16,20,.6);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:povin .35s ease both}
+.pov.out{animation:povout .28s ease both}
+@keyframes povin{from{opacity:0}}
+@keyframes povout{to{opacity:0}}
+.pbox{width:100%;max-width:470px;margin:auto 0}
+.pclock{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:18px 18px 8px 8px;color:#eefaf8;
+ background:linear-gradient(180deg,#25414a,#10262d);border:1.5px solid color-mix(in srgb,var(--gold) 65%,transparent);box-shadow:0 18px 30px -10px rgba(0,0,0,.6);
+ animation:pcdrop .6s cubic-bezier(.2,1.3,.35,1) both}
+@keyframes pcdrop{from{transform:translateY(-70px) scale(.9);opacity:0}}
+.pclock .led{flex:none;width:11px;height:11px;border-radius:50%;background:#47cabc;box-shadow:0 0 10px 2px #47cabc;animation:pled 1s ease-in-out infinite alternate}
+.pclock.done .led{animation:none;background:#94e06f;box-shadow:0 0 12px 2px #94e06f}
+.pclock.bad .led{animation:none;background:#ff9a8a;box-shadow:0 0 12px 2px #ff9a8a}
+@keyframes pled{from{opacity:.35}}
+.pclock b{display:block;font:800 15px system-ui,sans-serif}
+.pclock span{display:block;margin-top:1px;font:700 11.5px system-ui,sans-serif;color:#b2cbc8}
+.pclose{margin:0 0 0 auto;flex:none;width:36px;height:36px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1);color:#fff;font:800 16px/1 system-ui,sans-serif;cursor:pointer;display:grid;place-items:center}
+.pclose:focus-visible,.pretry:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.pslot{position:relative;z-index:3;height:12px;margin:-2px 12px 0;border-radius:0 0 8px 8px;background:#050e11;box-shadow:inset 0 -3px 5px rgba(255,255,255,.12),0 5px 10px rgba(0,0,0,.45);overflow:hidden}
+.pslot::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(71,202,188,.85) 50%,transparent 65%);translate:-120% 0;animation:pscan 1.2s ease-in-out infinite}
+.pov.done .pslot::after{animation:none;opacity:0}
+@keyframes pscan{to{translate:120% 0}}
+
+.pticket{position:relative;z-index:1;margin:-6px 20px 0;padding:14px 12px 20px;color:#14282d;background:#f2f5f2;
+ background-image:repeating-linear-gradient(180deg,transparent 0 27px,rgba(29,124,120,.07) 27px 28px);
+ -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;
+ padding-bottom:26px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35));animation:ptfeed .45s cubic-bezier(.25,.9,.3,1) both .05s}
+@keyframes ptfeed{from{clip-path:inset(0 0 100% 0);transform:translateY(-30px)}to{clip-path:inset(0 0 -30px 0)}}
+.pchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.pchips span{padding:4px 10px;border-radius:99px;font:800 11.5px system-ui,sans-serif;background:rgba(29,124,120,.14);color:#0f4a47}
+.pday{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:start;padding:11px 2px;border-bottom:1.5px dashed rgba(20,40,45,.28);
+ animation:pfeed .34s cubic-bezier(.25,1,.35,1) both;animation-delay:calc(.25s + var(--i)*.07s)}
+.pday:last-child{border-bottom:0}
+@keyframes pfeed{from{opacity:0;transform:translateY(-22px);clip-path:inset(100% 0 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.pdate{text-align:center;line-height:1.05}
+.pdate b{display:block;font:800 25px system-ui,sans-serif;color:#0f4a47}
+.pdate span{display:block;margin-top:3px;font:800 10px system-ui,sans-serif;color:#5b6f73;white-space:nowrap}
+.pday.today .pdate b{color:#a4781f}
+.pstamps{display:flex;flex-wrap:wrap;gap:8px 8px;min-height:40px;align-content:center}
+.pst{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:76px;padding:5px 9px 4px;border-radius:12px;border:2.5px solid var(--sc);color:var(--sc);
+ font:800 13px/1.1 system-ui,sans-serif;transform:rotate(var(--rot,0deg));background:color-mix(in srgb,var(--sc) 8%,transparent);
+ box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--sc) 35%,transparent);animation:pslam .34s cubic-bezier(.3,1.35,.5,1) both;animation-delay:calc(.38s + var(--i)*.07s + var(--k)*.05s)}
+.pst small{font:700 9.5px system-ui,sans-serif;opacity:.85;margin-top:2px;white-space:nowrap}
+.pst::after{content:"";position:absolute;inset:-3px;border-radius:15px;border:2px solid var(--sc);opacity:0;pointer-events:none;animation:pring .55s ease-out both;animation-delay:calc(.38s + var(--i)*.07s + var(--k)*.05s + .14s)}
+.pst.in{--sc:#1d7c78}.pst.mid{--sc:#2559d8}.pst.out{--sc:#a85a14}
+@keyframes pslam{0%{opacity:0;transform:translateY(-34px) scale(2.5) rotate(calc(var(--rot,0deg) - 16deg))}55%{opacity:1;transform:translateY(2px) scale(.86) rotate(var(--rot,0deg))}100%{opacity:1;transform:rotate(var(--rot,0deg))}}
+@keyframes pring{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.5,1.9)}}
+.pnone{align-self:center;font:700 12.5px system-ui,sans-serif;color:#6a7c80;padding:8px 0}
+.pend{margin-top:10px;text-align:center;font:700 11px system-ui,sans-serif;color:#5b6f73;animation:pfeed .34s ease both;animation-delay:calc(.45s + var(--n)*.07s)}
+.pmsg{padding:22px 10px 30px;text-align:center;font:800 14px system-ui,sans-serif}
+.pmsg.bad{color:#a8372a}
+.pretry{margin:14px auto 0;display:block;padding:11px 26px;border-radius:99px;border:1.5px solid #1d7c78;background:#1d7c78;color:#fff;font:800 14px system-ui,sans-serif;cursor:pointer}
+.pdots::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:pdt 1.2s steps(4) infinite}
+@keyframes pdt{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.pnote{margin:4px 0 8px;padding:9px 11px;border-radius:12px;border:1.5px dashed rgba(168,90,20,.6);background:rgba(168,90,20,.08);font:700 11.5px/1.4 system-ui,sans-serif;color:#6b3d0e;animation:pfeed .34s ease both .1s}
+.pnote small{display:block;margin-top:4px;font:600 10px/1.3 system-ui,sans-serif;opacity:.75;word-break:break-word}
+.pretry2{margin:0 0 0 4px;padding:3px 12px;border-radius:99px;border:1.5px solid #a85a14;background:transparent;color:#6b3d0e;font:800 11.5px system-ui,sans-serif;cursor:pointer}
+.pretry2:focus-visible{outline:3px solid #1d7c78;outline-offset:2px}
+/* tap the ticket = skip the animation */
+.pov.fast .pticket,.pov.fast .pday,.pov.fast .pst,.pov.fast .pst::after,.pov.fast .pend,.pov.fast .pnote{animation-duration:.001s!important;animation-delay:0s!important}
+/* the site styles every <button> (full width, shine sweep, shadow): switch that off for these */
+.pbtn,.pclose,.pretry,.pretry2{text-shadow:none;letter-spacing:normal}
+.pclose,.pretry,.pretry2{box-shadow:none;overflow:visible}
+.pbtn::after,.pclose::after,.pretry::after,.pretry2::after{display:none}
+.pclose:active,.pretry:active,.pretry2:active{transform:scale(.94);box-shadow:none}
+.pretry{width:auto}
+.pretry2{display:inline-block;width:auto;margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){
+ .pbtn .pi::after,.pnote,.pclock,.pclock .led,.pslot::after,.pticket,.pday,.pst,.pst::after,.pend,.pov,.pov.out,.pdots::after{animation:none!important}
+ .pst::after{display:none}
+ .pticket{clip-path:none}
+}

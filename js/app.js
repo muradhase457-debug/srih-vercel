@@ -128,6 +128,7 @@
     const tl=rows.map((r,i)=>{const p=String(r.date||"").split("/"),a=mins(r.inTime),b=mins(r.outTime),w=a!=null&&b!=null&&b>a?b-a:0,c=stC(r.status),isT=r.date===td;
       return `<div class="row${isT?" today":""}" style="--c:var(${isT?"--gold":c});--d:${Math.min(i*.04,1.2)}s"><div class="dt"><b>${esc(p[0]||"")}</b><span>${esc((MONTHS[(+p[1]||1)-1]||"").slice(0,3).toUpperCase())} · ${esc(String(r.day||"").slice(0,3).toUpperCase())}</span></div><div class="mid">${a!=null?esc(r.inTime)+" → "+esc(r.outTime||"–")+(w?`<small>${Math.floor(w/60)}h ${w%60}m kaj</small><div class="hb"><u data-w="${Math.min(100,w/7.2).toFixed(0)}"></u></div>`:""):"—<small>"+esc(r.status||"")+"</small>"}</div><span class="pill" style="background:var(${c})">${esc(r.status)}</span></div>`}).join("");
     $("out").innerHTML = `<div class="card rise"><div class="me"><div class="av" style="background:url(${(cred && cred.photo) ? cred.photo : (d.photo && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(d.photo)) ? d.photo : photoUrl(s.staffId||(cred&&cred.id))}) center/cover no-repeat,var(--hero) -94px -75px/244px no-repeat"></div><div><div class="name">${esc(s.name||"My Attendance")}</div><div class="sub">Staff ID: ${esc(s.staffId||"-")} • Total Days: ${esc(s.totalDays||"-")}${s.payableDays?" • Payable: "+esc(s.payableDays):""}${s.lateMinutes?" • Late Min: "+esc(s.lateMinutes):""}</div></div></div></div>
+      <button class="pbtn rise" id="punchBtn" type="button" style="--d:.06s;margin-bottom:18px"><span class="pi" aria-hidden="true"></span><span>Last 10 day Punch<small>Tap to see your punch terminal history</small></span><span class="pgo" aria-hidden="true">›</span></button>
       <div class="card rise" style="--d:.1s"><div class="sum"><div class="rg"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="54" fill="none" stroke="rgba(127,150,160,.25)" stroke-width="14"/>${arcs}</svg><div class="rc"><b>${P}</b><span>days present</span></div></div><div class="lg">${seg.map(x=>`<div><i style="background:var(${x[1]})"></i>${x[2]} · ${x[0]}</div>`).join("")}</div></div>
       <div class="grid">${stat("Present",s.present,"g")+stat("Absent",ab,"r")+stat("Late",s.late,"a")+stat("Leave (Pay)",s.leaveWithPay,"b")+stat("Leave (No Pay)",s.leaveWithoutPay,"p")+stat("Holiday",s.holiday,"s")}</div>
       ${(+d.futureAbsent>0)?`<div class="sub" style="margin-top:10px">ℹ️ HRIS shows ${esc(s.absent)} absent, but ${esc(d.futureAbsent)} of those days have not happened yet (days after today), so they are excluded above.</div>`:""}
@@ -135,6 +136,7 @@
       <div class="card rise" style="--d:.2s"><h3>🧵 Daily timeline</h3><div class="tl">${tl||'<p class="sub">No records found.</p>'}</div></div>`;
     setTimeout(()=>{document.querySelectorAll("#out circle[data-d]").forEach(c=>c.setAttribute("stroke-dasharray",c.dataset.d));document.querySelectorAll("#out .hb u").forEach(u=>u.style.width=u.dataset.w+"%")},120);
     countUp("#out .stat b");
+    if (window.punchWarm) window.punchWarm();
   }
 
   function chipCls(st) { st = String(st||"").toLowerCase(); return /approv/.test(st) ? "c-g" : /reject|cancel|den|declin/.test(st) ? "c-r" : "c-a"; }
