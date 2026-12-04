@@ -62,7 +62,7 @@
   };
   $("pwd").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
 
-  $("logout").onclick = () => { cred = null; cache = {}; $("out").innerHTML = ""; $("app").style.display = "none"; $("loginCard").style.display = "block"; setMini(0); };
+  $("logout").onclick = () => { cred = null; cache = {}; $("out").innerHTML = ""; $("app").style.display = "none"; $("loginCard").style.display = "block"; document.querySelector(".wrap").classList.remove("wide"); setMini(0); };
 
   const key = () => $("month").value + "-" + $("year").value;
 
@@ -87,7 +87,8 @@
     tab = t;
     if (prevTab !== t || force === "first") popBubble(t);
     document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.t === t));
-    $("barCard").style.display = (t === "balance" || t === "trend" || t === "iom" || t === "limit" || t === "profile" || t === "card") ? "none" : "block";
+    $("barCard").style.display = (t === "attendance" || t === "balance" || t === "trend" || t === "iom" || t === "limit" || t === "profile" || t === "card") ? "none" : "block";
+    document.querySelector(".wrap").classList.toggle("wide", t === "attendance");   // PC: attendance gets the wide dashboard
     showErr($("err"), "");
     const ck = t + "|" + (t === "profile" ? "" : key());
     if (cache[ck]) return render(t, cache[ck]);
@@ -121,6 +122,7 @@
   // Real HRIS employee photo (falls back to the hero picture if it can't load)
   const photoUrl = id => { id = encodeURIComponent(String(id||"").trim().toUpperCase()); return "https://hris.prangroup.com:777/CONTENT/Employee/Emp/" + id + "/" + id + ".jpg"; };
   function renderAttendance(d) {
+    if (window.axRender) return window.axRender(d);   // new design lives in js/attendance.js (old one below is the fallback)
     const s=d.summary||{},rows=d.rows||[],P=+s.present||0,L=Math.min(P,+s.late||0),ab=Math.max(0,(+s.absent||0)-(+d.futureAbsent||0)),lv=(+s.leaveWithPay||0)+(+s.leaveWithoutPay||0),H=+s.holiday||0;
     const seg=[[P-L,"--green","On-time"],[L,"--amber","Late"],[lv,"--blue","Leave"],[ab,"--red","Absent"],[H,"--teal","Holiday"]].filter(x=>x[0]>0),tot=seg.reduce((a,x)=>a+x[0],0)||1,C=2*Math.PI*54,g=seg.length>1?9:0;
     let acc=0;const arcs=seg.map(x=>{const l=C*x[0]/tot,o=acc*360/tot-90;acc+=x[0];return `<circle cx="70" cy="70" r="54" fill="none" stroke-width="14" stroke-linecap="round" stroke="var(${x[1]})" stroke-dasharray="0 ${C}" data-d="${Math.max(l-g,.1)} ${C}" transform="rotate(${o} 70 70)"/>`}).join("");

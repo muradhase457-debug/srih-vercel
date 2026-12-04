@@ -1,0 +1,176 @@
+/* ===== Attendance v2: one-screen month of liquid vials + day detail =====
+   Mobile = single column. Desktop (>=980px) = two columns: sticky day panel on the left, big calendar on the right. */
+.ax{--wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 8' preserveAspectRatio='none'%3E%3Cpath d='M0 8V4Q5 0 10 4T20 4V8Z'/%3E%3C/svg%3E");font-variant-numeric:tabular-nums}
+.ax{display:flex;flex-direction:column}
+.ax .side,.ax .main{display:contents}
+.ax .o1{order:1}.ax .o2{order:2}.ax .o3{order:3}.ax .o4{order:4}.ax .o5{order:5}
+.ax .pbtn{margin:0 0 18px}
+
+/* reset the site-wide glossy button style for everything inside .ax */
+#out .ax .rb{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#out .ax .rb:not(.v)::before,#out .ax .rb:not(.v)::after{content:none!important}
+#out .ax .v::after{content:none}
+#out .ax .rb:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* identity + ring */
+.ax .axid{display:flex;align-items:center;gap:14px}
+.ax .axid .me{flex:1;min-width:0}
+.ax .axid .sub{line-height:1.5;font-size:11.5px}
+.ax .axid .name{font-size:18px}
+.ax .axr{flex:none;position:relative;width:92px;height:92px}
+.ax .axr svg{width:100%;height:100%}
+.ax .axr circle{transition:stroke-dasharray 1.3s cubic-bezier(.2,.9,.2,1)}
+.ax .axr .rc b{font-size:25px}
+.ax .axr .rc span{font-size:9.5px}
+
+/* insights: 4 numbers in one tidy row */
+.ax .ins{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
+.ax .ins div{padding:10px 12px;border-radius:14px;background:rgba(127,150,160,.14);font-size:11px;font-weight:800;color:var(--mut)}
+.ax .ins b{display:block;margin-top:2px;font-size:15px;color:var(--ink)}
+.ax .note2{margin-top:12px;font-size:12px;font-weight:700;color:var(--mut);line-height:1.5}
+.ax .warn{margin-top:12px}
+
+/* calendar header */
+.ax .ch{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.ax .ch .ttl{flex:1;min-width:0;display:flex;justify-content:center;align-items:center;gap:4px}
+#out .ax .nav{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:900 20px/1 system-ui,sans-serif;color:var(--ink);border:1.5px solid var(--line);background:var(--in);transition:transform .2s,background .2s}
+#out .ax .nav:active{transform:scale(.88)}
+#out .ax .nav[disabled]{opacity:.35;cursor:default}
+.ax select.sel{width:auto;margin:0;padding:6px 22px 6px 8px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:800 17px "Plus Jakarta Sans",system-ui,sans-serif;appearance:none;-webkit-appearance:none;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 11px) 55%,calc(100% - 6px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+.ax select.sel option{color:#0f2a30;background:#fff}
+
+/* view switch + filters */
+.ax .tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.ax .seg{display:inline-flex;padding:3px;border-radius:99px;background:var(--in);border:1.5px solid var(--line)}
+#out .ax .seg .rb{display:block;padding:7px 14px;border-radius:99px;font:800 12px system-ui,sans-serif;color:var(--mut);transition:background .3s,color .3s}
+#out .ax .seg .rb.on{background:var(--teal);color:var(--pt)}
+#out .ax .tdy{display:inline-block;padding:7px 13px;border-radius:99px;font:800 12px system-ui,sans-serif;color:var(--ink);border:1.5px solid var(--gold);background:var(--in)}
+.ax .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+#out .ax .chip2{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;font:800 11.5px system-ui,sans-serif;color:var(--ink);border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 12%,transparent);transition:background .25s,transform .25s}
+#out .ax .chip2 i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+#out .ax .chip2 b{font-weight:800;color:var(--ink)}
+#out .ax .chip2.on{background:color-mix(in srgb,var(--c) 38%,transparent);transform:translateY(-1px)}
+
+/* weekday header + grid */
+.ax .wd,.ax .gridv{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.ax .wd span{text-align:center;font-size:10.5px;font-weight:800;color:var(--mut);padding-bottom:6px}
+.ax .gridv{--e:cubic-bezier(.3,1.3,.5,1)}
+.ax .blank{aspect-ratio:5/7}
+
+/* the vial */
+#out .ax .v{--c:var(--muted);position:relative;display:block;aspect-ratio:5/7;border-radius:14px;overflow:hidden;border:1.5px solid color-mix(in srgb,var(--c) 45%,var(--line));
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.02)),var(--in);box-shadow:inset 0 1.5px 2px rgba(255,255,255,.25);
+  opacity:0;transform:scale(.6) translateY(10px);transition:opacity .4s ease,transform .5s var(--e),filter .3s,box-shadow .3s;transition-delay:var(--dl,0s)}
+#out .ax .go .v{opacity:1;transform:none}
+#out .ax .go .v.dim{opacity:.22;filter:grayscale(.8);transition-delay:0s}
+#out .ax .v .n{position:absolute;left:0;right:0;top:5px;text-align:center;font:800 13px system-ui,sans-serif;color:var(--ink);z-index:3}
+.ax .v .lq{position:absolute;left:0;right:0;bottom:0;height:0;z-index:1;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 68%,#000));transition:height 1.2s var(--e);transition-delay:calc(var(--dl,0s) + .35s)}
+.ax .go .v .lq{height:var(--h)}
+.ax .v .lq::before{content:"";position:absolute;left:0;bottom:calc(100% - 1px);width:200%;height:8px;background:var(--c);-webkit-mask:var(--wave) 0 100%/6.25% 8px repeat-x;mask:var(--wave) 0 100%/6.25% 8px repeat-x}
+.ax .v.sel .lq::before,.ax .v.live .lq::before,.ax .v:hover .lq::before{animation:axw 2.6s linear infinite}
+@keyframes axw{to{transform:translateX(-50%)}}
+#out .ax .v .t,#out .ax .v .t2{position:absolute;left:0;right:0;text-align:center;z-index:3;font:800 10px system-ui,sans-serif;color:var(--pt);text-shadow:0 1px 2px rgba(0,0,0,.18)}
+#out .ax .v .t{bottom:6px}
+#out .ax .v .t2{display:none;bottom:22px;opacity:.85}
+.ax .v.flat .lq{display:none}
+.ax .v.flat::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--c) 20%,transparent);z-index:0}
+#out .ax .v.flat .t{color:var(--c);font-size:10.5px;bottom:auto;top:50%;translate:0 -30%}
+#out .ax .v.ab .t{font-size:16px}
+#out .ax .v.up{border-style:dashed;border-color:var(--line)}
+.ax .v.up .n{color:var(--mut)}
+#out .ax .v.today{box-shadow:0 0 0 2px var(--gold),0 0 14px color-mix(in srgb,var(--gold) 70%,transparent)}
+#out .ax .v.today::after{content:"";position:absolute;inset:5px 5px auto auto;width:6px;height:6px;translate:none;border-radius:50%;background:var(--gold);z-index:4;animation:pl 1s ease-in-out infinite alternate}
+#out .ax .go .v.sel{transform:translateY(-4px) scale(1.06);z-index:5;box-shadow:0 0 0 2.5px var(--ink),0 12px 18px -4px var(--sh);transition-delay:0s}
+.ax .v.live .lq{filter:saturate(1.2)}
+
+/* compact list (second view) */
+.ax .lst{display:flex;flex-direction:column;gap:6px}
+#out .ax .li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(127,150,160,.12);border:1.5px solid transparent;opacity:0;transform:translateX(-10px);animation:axli .45s ease forwards;animation-delay:var(--dl,0s)}
+@keyframes axli{to{opacity:1;transform:none}}
+#out .ax .li.sel{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
+#out .ax .li.dim{opacity:.25!important;animation:none}
+#out .ax .li .d{flex:none;width:36px;text-align:center;font:800 18px/1 system-ui,sans-serif;color:var(--ink)}
+#out .ax .li .d small{display:block;margin-top:2px;font-size:9.5px;color:var(--mut)}
+#out .ax .li .m{flex:1;min-width:0;font:800 12.5px system-ui,sans-serif;color:var(--ink)}
+#out .ax .li .m small{display:block;margin-top:1px;font-size:11px;color:var(--mut);font-weight:700}
+#out .ax .li .pl2{flex:none;padding:4px 10px;border-radius:99px;font:800 11px system-ui,sans-serif;color:var(--pt);background:var(--c)}
+
+/* day detail */
+.ax .det{touch-action:pan-y}
+.ax .dh{display:flex;align-items:center;gap:12px}
+.ax .dh .big2{flex:none;font-size:44px;line-height:1;font-weight:800;min-width:56px;text-align:center}
+.ax .dh .dd{flex:1;min-width:0}
+.ax .dh .dd b{display:block;font-size:15px}
+.ax .dh .dd span{font-size:12px;color:var(--mut);font-weight:700}
+.ax .dh .pl2{flex:none;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:800;color:var(--pt);background:var(--c)}
+.ax .trk{position:relative;height:14px;margin:20px 0 6px;border-radius:99px;background:rgba(127,150,160,.28);overflow:hidden}
+.ax .trk u{position:absolute;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c));transform-origin:left;transform:scaleX(0);animation:axg 1s cubic-bezier(.3,1.1,.4,1) .1s forwards}
+.ax .trk u.live{animation:axg 1s cubic-bezier(.3,1.1,.4,1) .1s forwards,axp 1.4s ease-in-out 1.1s infinite alternate}
+@keyframes axg{to{transform:scaleX(1)}}
+@keyframes axp{to{opacity:.55}}
+.ax .tks{display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:var(--mut)}
+.ax .io{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;font-size:19px;font-weight:800}
+.ax .io span{font-size:15px;color:var(--mut)}
+.ax .io small{display:block;font-size:10.5px;color:var(--mut);margin-bottom:2px}
+.ax .io div:last-child{text-align:right}
+.ax .dur{margin-top:12px;font-size:13.5px;font-weight:800}
+.ax .cmp{margin-top:6px;font-size:12px;font-weight:700;color:var(--mut);line-height:1.5}
+.ax .dn{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.ax .dn .hint{font-size:11px;font-weight:700;color:var(--mut)}
+.ax .dmsg{margin-top:16px;font-size:13.5px;font-weight:700;color:var(--mut);line-height:1.6}
+.ax .dh,.ax .trk,.ax .io,.ax .dur,.ax .cmp,.ax .dmsg{animation:axd .35s ease both}
+@keyframes axd{from{opacity:0;transform:translateY(6px)}}
+
+/* mobile: the list view replaces both the calendar grid and the detail card */
+.ax.listmode .det{display:none}
+
+/* ===== Desktop dashboard ===== */
+@media (min-width:700px) and (max-width:979px){
+  .ax .v .n{font-size:15px}
+}
+@media (min-width:980px){
+  .wrap.wide{max-width:1240px;padding-left:28px;padding-right:28px}
+  .wide .tabs{justify-content:center}
+  .wide #logout{display:block;width:100%;max-width:360px;margin:14px auto 0}
+  .wide #barCard{max-width:560px;margin-left:auto;margin-right:auto}
+  .ax{display:grid;grid-template-columns:360px minmax(0,1fr);gap:20px;align-items:start}
+  .ax .side{position:sticky;top:16px;display:flex;flex-direction:column;min-width:0}
+  .ax .main{display:block;min-width:0}
+  .ax .side .card,.ax .main .card{margin-bottom:16px}
+  .ax .side .pbtn{margin-bottom:16px!important}
+  .ax.listmode .det{display:block}
+  .ax .ins{grid-template-columns:repeat(2,1fr)}
+  .ax .wd,.ax .gridv{gap:10px}
+  .ax .wd span{font-size:12px}
+  .ax .blank,#out .ax .v{aspect-ratio:1/1.12}
+  #out .ax .v{border-radius:20px}
+  #out .ax .v .n{top:8px;font-size:19px}
+  #out .ax .v .t{bottom:30px;font-size:13px}
+  #out .ax .v .t2{display:block;bottom:10px;font-size:13px;opacity:.9}
+  #out .ax .v:not(.flat) .t::before{content:"in ";opacity:.7;font-weight:700}
+  #out .ax .v .t2::before{content:"out ";opacity:.7;font-weight:700}
+  #out .ax .v.flat .t{font-size:14px}
+  #out .ax .v.ab .t{font-size:26px}
+  #out .ax .v.today::after{inset:10px 10px auto auto;width:8px;height:8px}
+  .ax .ch{margin-bottom:18px}
+  .ax select.sel{font-size:22px}
+  .ax .lst{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+  .ax .dh .big2{font-size:56px}
+}
+@media (min-width:1280px){.ax .v .n{font-size:21px}}
+@media (hover:hover) and (pointer:fine){
+  #out .ax .v:hover:not(.up){transform:translateY(-3px)}
+  #out .ax .go .v.sel:hover{transform:translateY(-4px) scale(1.06)}
+  #out .ax .chip2:hover{transform:translateY(-1px)}
+}
+@media (max-width:360px){
+  .ax .wd,.ax .gridv{gap:4px}
+  .ax .axr{width:78px;height:78px}
+}
+@media (prefers-reduced-motion:reduce){
+  #out .ax .v{opacity:1;transform:none}
+  .ax .v .lq{height:var(--h)}
+  .ax .trk u{transform:none}
+  #out .ax .li{opacity:1;transform:none}
+}
