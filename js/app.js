@@ -171,13 +171,22 @@
   const stText = r => r.statusName || (String(r.status) === "0" ? "Pending" : (r.status == null || r.status === "" ? "" : "Status " + r.status));
   function reloadTab() { Object.keys(cache).forEach(k => { if (k.startsWith(tab + "|")) delete cache[k]; }); switchTab(tab, true); }
 
-  function histNew(rows, leave) {
+  // Approval steps: Applied -> First approver -> Final approver -> Approved. The current step is read from the status text HR-360 sends.
+  function stepsHtml(st, fa, fin) {
+    const t = String(st || "").toLowerCase();
+    if (/reject|cancel|den|declin/.test(t)) return "";
+    const done = /approv/.test(t) && !/pending|not\s*approv|un-?approv/.test(t);
+    const cur = done ? 4 : /final|2nd|second|level\s*2/.test(t) ? 2 : 1;
+    const L = [["Applied", ""], ["First approver", fa], ["Final approver", fin], ["Approved", ""]];
+    return `<div class="stp" style="--p:${Math.min(cur, 3)}"><i></i>${L.map((x, i) => `<span class="${i < cur ? "d" : i === cur ? "c" : ""}">${x[0]}${x[1] ? `<small>${esc(x[1])}</small>` : ""}</span>`).join("")}</div>`;
+  }
+  function histNew(rows, leave, fa, fin) {
     if (!rows || !rows.length) return '<p class="sub" style="margin-top:10px">No history found.</p>';
     return rows.map(r => {
       const st = stText(r);
       const time = (leave ? r.half : (r.start && r.end)) && r.start ? r.start + " - " + r.end : "";
       const meta = [leave && r.type ? "Type: " + r.type : "", time ? "Time: " + time : "", r.days != null && r.days !== "" ? "Total Days: " + r.days : "", leave && r.address ? "Address: " + r.address : ""].filter(Boolean).join(" • ");
-      return `<div class="hcard"><div class="htop"><span>${esc(r.from)}${r.to && r.to !== r.from ? " → " + esc(r.to) : ""}</span>${st ? `<span class="chip ${chipCls(st)}">${esc(st)}</span>` : ""}</div>${r.reason ? `<div class="hrs">${esc(r.reason)}</div>` : ""}<div class="hmeta">${esc(meta)}</div></div>`;
+      return `<div class="hcard"><div class="htop"><span>${esc(r.from)}${r.to && r.to !== r.from ? " → " + esc(r.to) : ""}</span>${st ? `<span class="chip ${chipCls(st)}">${esc(st)}</span>` : ""}</div>${r.reason ? `<div class="hrs">${esc(r.reason)}</div>` : ""}<div class="hmeta">${esc(meta)}</div>${stepsHtml(r.statusName || r.status, fa, fin)}</div>`;
     }).join("");
   }
 
@@ -214,7 +223,7 @@
       <div class="err" id="fErr"></div>
       <button id="lvGo" type="button">Apply</button>
       <div id="cfm"></div></div>
-    <div class="card rise" style="--d:.16s"><div class="name">Leave history</div>${histNew(d.history, true)}</div>`;
+    <div class="card rise" style="--d:.16s"><div class="name">Leave history</div>${histNew(d.history, true, d.firstApprover, d.finalApprover)}</div>`;
     countUp("#out .stat b");
     const S = $("lvS"), E = $("lvE"), H = $("lvH");
     const days = () => H.checked ? 0.5 : dayDiff(S.value, E.value);
@@ -267,7 +276,7 @@
       <div class="err" id="fErr"></div>
       <button id="imGo" type="button">Apply</button>
       <div id="cfm"></div></div>
-    <div class="card rise" style="--d:.16s"><div class="name">IOM history</div>${histNew(d.history, false)}</div>`;
+    <div class="card rise" style="--d:.16s"><div class="name">IOM history</div>${histNew(d.history, false, d.firstApprover, d.finalApprover)}</div>`;
     countUp("#out .stat b");
     const S = $("imS"), E = $("imE");
     const upd = () => { if (E.value < S.value) E.value = S.value; $("imDays").textContent = "Total " + dayDiff(S.value, E.value) + " day(s)"; };

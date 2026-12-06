@@ -209,6 +209,7 @@
       <div class="side">
         <div class="card rise o1"><div class="axid"><div class="me">${avatar(d, s)}<div><div class="name">${esc(s.name || "My Attendance")}</div><div class="sub">Staff ID: ${esc(s.staffId || "-")} • Cycle days: ${D.n}${exact && s.payableDays ? " • Payable: " + esc(s.payableDays) : ""}${lateMin ? " • Late Min: " + esc(lateMin) : ""}</div></div></div>${ring(C0)}</div></div>
         <button class="pbtn rise o2" id="punchBtn" type="button" style="--d:.06s"><span class="pi" aria-hidden="true"></span><span>Last 10 day Punch<small>Tap to see your punch terminal history</small></span><span class="pgo" aria-hidden="true">›</span></button>
+        <button class="pbtn sbtn rise o2" id="salBtn" type="button" style="--d:.1s"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M8 10.5l1.8 1.8L13 9"/></svg></span><span>Salary Detector<small>Match your payslip with attendance, IOM and leave</small></span><span class="pgo" aria-hidden="true">›</span></button>
         <div class="card rise o4 det" id="axDet" style="--d:.18s">${detailHtml(cur, D, S)}</div>
         ${insightsHtml(S, C0, lateMin)}
       </div>
