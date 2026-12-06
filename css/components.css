@@ -20,9 +20,9 @@
 .rgshake{animation:rgs .4s ease}
 @media (prefers-reduced-motion:reduce){.rgshake{animation:none}}
 /* ===== Liquid glass buttons: Login, Show, and the tabs (design from the video) ===== */
-#go,#load,#logout,.tabs .tab{--l1:rgba(255,255,255,.62);--l2:rgba(255,255,255,.12);--lb:rgba(255,255,255,.85);--ls:rgba(0,0,0,.28);--li:rgba(255,255,255,.95)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#go,#load,#logout,.tabs .tab){--l1:rgba(255,255,255,.16);--l2:rgba(255,255,255,.03);--lb:rgba(255,255,255,.4);--ls:rgba(0,0,0,.7);--li:rgba(255,255,255,.4)}}
-:root[data-theme="dark"] :is(#go,#load,#logout,.tabs .tab){--l1:rgba(255,255,255,.16);--l2:rgba(255,255,255,.03);--lb:rgba(255,255,255,.4);--ls:rgba(0,0,0,.7);--li:rgba(255,255,255,.4)}
+#go,#load,#logout{--l1:rgba(255,255,255,.62);--l2:rgba(255,255,255,.12);--lb:rgba(255,255,255,.85);--ls:rgba(0,0,0,.28);--li:rgba(255,255,255,.95)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#go,#load,#logout){--l1:rgba(255,255,255,.16);--l2:rgba(255,255,255,.03);--lb:rgba(255,255,255,.4);--ls:rgba(0,0,0,.7);--li:rgba(255,255,255,.4)}}
+:root[data-theme="dark"] :is(#go,#load,#logout){--l1:rgba(255,255,255,.16);--l2:rgba(255,255,255,.03);--lb:rgba(255,255,255,.4);--ls:rgba(0,0,0,.7);--li:rgba(255,255,255,.4)}
 @keyframes lqd{to{transform:translate(16%,10%) rotate(14deg)}}
 @keyframes lqj{30%{transform:translateY(-3px) scale(1.05,.93)}60%{transform:translateY(-1px) scale(.98,1.05)}}
 @keyframes gob{to{transform:scale(.56,.4)}}
@@ -43,21 +43,7 @@
 #go:disabled,#load:disabled,#logout:disabled{opacity:1;cursor:progress}
 #go.jig,#load.jig,#logout.jig{animation:lqj .7s ease}
 #logout{--lc:#e0405f;margin-top:14px;text-decoration:none}
-/* tabs: each one has its own liquid colour, like the 3 colours in the video */
-.tabs .tab{--c:#12b5a6;position:relative;isolation:isolate;overflow:hidden;color:var(--ink);border:1px solid var(--lb);
- background:linear-gradient(135deg,var(--l1),var(--l2));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
- box-shadow:0 10px 14px -8px var(--ls),inset 0 2px 3px var(--li),inset 0 -5px 9px rgba(0,0,0,.08);transition:box-shadow .6s,color .4s}
-.tabs .tab[data-t="balance"]{--c:#3d7bff}.tabs .tab[data-t="payslip"]{--c:#8a63ff}.tabs .tab[data-t="purchase"]{--c:#ff9a1f}
-.tabs .tab[data-t="trend"]{--c:#2ba3ff}.tabs .tab[data-t="limit"]{--c:#e0a82e}.tabs .tab[data-t="iom"]{--c:#e0405f}
-.tabs .tab::before{content:"";position:absolute;inset:2px;border-radius:99px;z-index:-1;opacity:0;transform:scale(.55,.35);transform-origin:12% 50%;transition:opacity .5s,transform .8s cubic-bezier(.3,1.4,.5,1);
- background:radial-gradient(130% 170% at 18% 15%,color-mix(in srgb,var(--c) 55%,#fff),var(--c) 58%,color-mix(in srgb,var(--c) 65%,#000))}
-.tabs .tab::after{display:block;content:"";position:absolute;inset:-40%;z-index:-1;opacity:0;transition:opacity .5s;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.7),transparent 28%),radial-gradient(circle at 75% 70%,rgba(255,255,255,.3),transparent 30%);animation:lqd 3.2s ease-in-out infinite alternate}
-.tabs .tab.on{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.25);border-color:var(--lb);background:linear-gradient(135deg,var(--l1),var(--l2));box-shadow:0 10px 20px -6px var(--c),0 0 24px -4px var(--c),inset 0 2px 4px rgba(255,255,255,.9)}
-.tabs .tab.on::before{opacity:1;transform:none}
-.tabs .tab.on::after{opacity:1}
-@media (prefers-reduced-motion:reduce){#go::before,#go::after,#load::before,#logout::before,#load::after,#logout::after,.tabs .tab::after,#go.jig,#load.jig,#logout.jig{animation:none}}
-/* give the tab glow room so it is not cut off by the scroll area */
-.tabs{padding:12px 14px 22px;margin:-8px -12px -8px}
+@media (prefers-reduced-motion:reduce){#go::before,#go::after,#load::before,#logout::before,#load::after,#logout::after,#go.jig,#load.jig,#logout.jig{animation:none}}
 /* ===== clean hero + animation (new picture) ===== */
 .lyr{filter:none}
 .halo,.shn,.gs,.rays{display:none}

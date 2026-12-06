@@ -80,7 +80,7 @@
     DROP.style.setProperty("--bc", b.dataset.c || "#fbeaa8");
     DROP.style.left = (b.offsetLeft - TABS.scrollLeft + b.offsetWidth / 2) + "px";
     DROP.style.top = b.offsetTop + "px";
-    DROP.textContent = b.textContent.trim().split(" ")[0];
+    DROP.textContent = b.dataset.e || b.textContent.trim().split(" ")[0];
     DROP.classList.remove("go"); void DROP.offsetWidth; DROP.classList.add("go");
   }
 
@@ -408,6 +408,7 @@
       <div id="pbody">${profBody(cur)}</div>
       <a class="ext" href="${HRIS_PROFILE}" target="_blank" rel="noopener">Edit profile on HRIS ↗</a></div>`;
     if (cred && cred.photo && IMG_OK.test(cred.photo)) document.querySelector("#out .av").style.background = "url(" + cred.photo + ") center/cover no-repeat, var(--hero) -94px -75px/244px no-repeat";
+    if (window.tcMount) window.tcMount($("out"));   // "Customize Tab Color" card
     if (window.bgvMount) window.bgvMount($("out"));   // "Choose Background" card at the very end of the Profile tab
     const onPill = document.querySelector("#pps .pp.on"); if (onPill) $("pps").scrollLeft = Math.max(0, onPill.offsetLeft - 24);
     document.querySelectorAll("#pps .pp").forEach(b => b.onclick = () => { profSub = b.dataset.k; renderProfile(d); });

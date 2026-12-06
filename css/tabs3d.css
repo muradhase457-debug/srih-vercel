@@ -1,0 +1,89 @@
+/* ===== Premium tab designs (6 looks taken from the reference pictures) =====
+   Subscribe / Join Club / Try Free  = pill buttons (pure CSS)
+   Next / Continue / Explore More    = pill + round arrow knob (SVG shape built by js/tabstyle.js)
+   Every tab can use any design: Profile -> Customize Tab Color. */
+
+.tabs{gap:18px;align-items:center;padding:24px 14px 36px;margin:-16px -10px -20px}
+.tabwrap .tarr{top:50%;margin-top:-17px}
+
+.tb{--h:46px;--gl:.4;--sc:.97;--s1:rgba(120,210,255,.55);--s2:rgba(190,140,255,.5);
+  position:relative;isolation:isolate;flex:none;box-sizing:border-box;width:auto;height:var(--h);margin:0;padding:0 26px;
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  border:0;border-radius:99px;background:none;color:#fff;
+  font:800 14.5px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.1px;white-space:nowrap;
+  text-shadow:0 1px 3px rgba(0,0,30,.38);box-shadow:none;overflow:visible;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transform:scale(var(--sc));
+  transition:transform .5s cubic-bezier(.3,1.5,.5,1),filter .4s}
+.tb::before,.tb::after{content:none;display:none}
+.tb.on,.tb.sel{--gl:.95;--sc:1.05}
+@media (hover:hover){.tb:hover{--gl:.8;--sc:1.035}.tb.on:hover{--sc:1.06}}
+.tb:active{transform:scale(.95);box-shadow:none}
+.tb:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.tb.on{animation:tbpop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tbpop{0%{transform:scale(.9)}100%{transform:scale(1.05)}}
+
+.tb>.tg,.tb>.tbg,.tb>.tsh,.tb>.tsvg{position:absolute;pointer-events:none;border-radius:inherit}
+.tb>.tg{inset:8px 6px -6px;z-index:-3;filter:blur(15px);opacity:var(--gl);transition:opacity .45s;background:var(--glow)}
+.tb>.tbg{inset:0;z-index:-2}
+.tb>.tsh{inset:4px;z-index:-1;overflow:hidden}
+.tb .ttx{position:relative;z-index:2}
+.tb .tic{position:relative;z-index:2;flex:none;width:21px;height:21px;display:block;overflow:visible}
+.tb .tic svg{display:block;width:100%;height:100%;overflow:visible}
+
+/* the moving light streak (the "Hover" highlight in the pictures) */
+.tb .tsh::before{content:"";position:absolute;top:-90%;bottom:-90%;left:0;width:25%;rotate:-63deg;translate:var(--tx,150%) 0;
+  background:linear-gradient(90deg,transparent 0,var(--s1) 30%,rgba(255,255,255,.9) 46%,rgba(255,255,255,.96) 49%,var(--s2) 60%,transparent 100%);filter:blur(.6px)}
+.tb.on .tsh::before,.tb.sel .tsh::before{animation:tbsw 3.6s ease-in-out infinite}
+@keyframes tbsw{0%,18%{translate:-120% 0}78%,100%{translate:640% 0}}
+@media (hover:hover){.tb:not(.on):hover .tsh::before{animation:tbsw 2.2s ease-in-out infinite}}
+
+/* ============ 1. Subscribe ============ */
+.tb[data-d=sub]{--glow:linear-gradient(90deg,#1769ff 0%,#6b2cf0 55%,#ff2fc8 100%);--s1:rgba(110,215,255,.6);--s2:rgba(205,140,255,.6)}
+.tb[data-d=sub] .tbg{background:linear-gradient(90deg,#16b6ee 0%,#2557f4 30%,#7a2ce6 66%,#ff2cc6 100%)}
+.tb[data-d=sub] .tbg::before{content:"";position:absolute;inset:2px;border-radius:inherit;background:linear-gradient(180deg,#fff,#d8e3ff 55%,#f3d6ff)}
+.tb[data-d=sub] .tbg::after{content:"";position:absolute;inset:3.7px;border-radius:inherit;
+  background:radial-gradient(70% 110% at 100% 85%,rgba(255,70,205,.65),transparent 62%),radial-gradient(55% 110% at 0% 0%,rgba(30,120,255,.6),transparent 60%),
+   linear-gradient(100deg,#020a48 0%,#0a2fd2 24%,#1a10ae 48%,#43088f 70%,#780f88 88%,#a8179a 100%);
+  box-shadow:inset 0 -10px 14px -6px rgba(0,0,40,.55),inset 0 0 10px rgba(0,0,60,.45)}
+
+/* ============ 2. Join Club ============ */
+.tb[data-d=club]{--glow:linear-gradient(90deg,#3a8bff 0%,#8d7bff 55%,#e24bd9 100%);--s1:rgba(140,225,255,.7);--s2:rgba(165,185,255,.6);color:#0a0b1c;text-shadow:none}
+.tb[data-d=club] .tbg{background:linear-gradient(100deg,#12a6d6 0%,#2f74e8 38%,#8a46e6 70%,#e02fd2 100%)}
+.tb[data-d=club] .tbg::before{content:"";position:absolute;inset:2px;border-radius:inherit;background:
+   radial-gradient(70% 120% at 100% 0%,rgba(250,170,236,.95),transparent 60%),radial-gradient(70% 120% at 92% 112%,rgba(150,180,250,.95),transparent 62%),
+   linear-gradient(115deg,#e9f5ff 0%,#dcecff 28%,#eaf1ff 50%,#f3e6fb 78%,#f7d6f2 100%)}
+.tb[data-d=club] .tbg::after{content:"";position:absolute;inset:2px;border-radius:inherit;box-shadow:inset 0 0 14px rgba(110,140,255,.5),inset 0 2px 3px rgba(255,255,255,.95)}
+
+/* ============ 3. Try Free ============ */
+.tb[data-d=gold]{--glow:linear-gradient(90deg,#c8791b 0%,#ffb000 55%,#ffcf4a 100%);--s1:rgba(255,200,70,.7);--s2:rgba(255,150,30,.65)}
+.tb[data-d=gold] .tbg{background:linear-gradient(90deg,#9a5214 0%,#ffb02e 26%,#ffe78a 50%,#ff9c1f 76%,#b8641a 100%)}
+.tb[data-d=gold] .tbg::before{content:"";position:absolute;inset:2.5px;border-radius:inherit;
+  background:radial-gradient(60% 110% at 100% 100%,rgba(255,160,40,.5),transparent 65%),radial-gradient(50% 90% at 50% 0%,rgba(255,200,80,.28),transparent 70%),
+   linear-gradient(105deg,#05060a 0%,#0a0a10 40%,#2a1608 72%,#5a3410 100%);box-shadow:inset 0 0 12px rgba(255,170,40,.4)}
+.tb[data-d=gold] .tbg::after{content:none}
+
+/* ============ 4-6. knob designs ============ */
+.tb[data-k]{--h:58px;padding:0 76px 0 26px;min-width:170px;justify-content:flex-start}
+.tb[data-k] .tsvg{left:0;top:0;overflow:visible;z-index:-2}
+.tb[data-k] .tsvg *{pointer-events:none}
+.tb[data-k] .trail{animation:tbtr 1.5s ease-in-out infinite alternate;animation-play-state:paused}
+.tb.on[data-k] .trail,.tb.sel[data-k] .trail{animation-play-state:running}
+@media (hover:hover){.tb[data-k]:hover .trail{animation-play-state:running}}
+@keyframes tbtr{from{opacity:.55;transform:translateX(-6px)}to{opacity:1;transform:translateX(3px)}}
+.tb[data-k] .arw{transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.tb.on[data-k] .arw,.tb[data-k]:hover .arw{transform:translateX(2.5px)}
+.tb[data-k] .tg{display:none}
+
+@media (prefers-reduced-motion:reduce){.tb,.tb *{animation:none!important;transition:none!important}}
+
+/* ===== Profile -> Customize Tab Color ===== */
+.tcpick h4{margin:18px 0 0}
+.tcpick .tcs{display:flex;align-items:center;gap:20px;overflow-x:auto;padding:20px 18px 28px;margin:0 -18px;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.tcpick .tcs::-webkit-scrollbar{display:none}
+.tcpick .tcs .tb{scroll-snap-align:center}
+.tcrow{margin-top:2px}
+.tcl{margin:8px 2px -6px;font-size:13.5px;font-weight:800;color:var(--ink)}
+.tck{position:absolute;top:-8px;right:-5px;z-index:6;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font:800 12px/1 system-ui,sans-serif;color:#fff;
+  background:linear-gradient(135deg,#2ee6a6,#12a574);border:2px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.35);text-shadow:none}
+.tcreset{margin-top:6px}
+.tcpick .tb.sel{animation:none}

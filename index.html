@@ -15,10 +15,10 @@
 <meta name="apple-mobile-web-app-title" content="HRM-MD">
 <title>HRM by MD</title>
 <script>try{var t=localStorage.getItem("srih_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="/css/base.css?v=1"><link rel="stylesheet" href="/css/layout.css?v=1">
+<link rel="stylesheet" href="/css/base.css?v=2"><link rel="stylesheet" href="/css/layout.css?v=1">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/bubble.css?v=1">
-<link rel="stylesheet" href="/css/components.css?v=1">
+<link rel="stylesheet" href="/css/components.css?v=2">
 <link rel="stylesheet" href="/css/profile.css?v=1">
 <link rel="stylesheet" href="/css/hr360.css?v=1">
 <link rel="stylesheet" href="/css/punch.css?v=2">
@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="/css/bgvideo.css?v=2">
 <link rel="stylesheet" href="/css/lamp.css?v=1">
 <link rel="stylesheet" href="/css/salary.css?v=2">
+<link rel="stylesheet" href="/css/tabs3d.css?v=1">
+<link rel="stylesheet" href="/css/cards3d.css?v=1">
 <link rel="preload" as="image" href="/hero.webp" type="image/webp">
 </head>
 <body>
@@ -83,15 +85,15 @@
   <!-- APP -->
   <div id="app">
     <div class="tabwrap"><div class="tabs" id="tabs">
-      <button class="tab on" data-t="attendance" data-c="#fbeaa8">📅 Attendance</button>
-      <button class="tab" data-t="balance" data-c="#cdeedd">🏖️ Leave</button>
-      <button class="tab" data-t="payslip" data-c="#e2d9fb">💰 Salary</button>
-      <button class="tab" data-t="purchase" data-c="#ffd9c2">🍽️ Canteen</button>
-      <button class="tab" data-t="trend" data-c="#cfe6fb">📈 Trend</button>
-      <button class="tab" data-t="limit" data-c="#fde7b0">🛒 Limit</button>
-      <button class="tab" data-t="iom" data-c="#fbd0dc">🕘 IOM</button>
-      <button class="tab" data-t="profile" data-c="#c9f0e0">👤 Profile</button>
-      <button class="tab" data-t="card" data-c="#d4e4ff">🪪 Card</button>
+      <button class="tab tb on" data-t="attendance" data-c="#fbeaa8" data-e="📅"><span class="ttx">Attendance</span></button>
+      <button class="tab tb" data-t="balance" data-c="#cdeedd" data-e="🏖️"><span class="ttx">Leave</span></button>
+      <button class="tab tb" data-t="payslip" data-c="#e2d9fb" data-e="💰"><span class="ttx">Salary</span></button>
+      <button class="tab tb" data-t="purchase" data-c="#ffd9c2" data-e="🍽️"><span class="ttx">Canteen</span></button>
+      <button class="tab tb" data-t="trend" data-c="#cfe6fb" data-e="📈"><span class="ttx">Trend</span></button>
+      <button class="tab tb" data-t="limit" data-c="#fde7b0" data-e="🛒"><span class="ttx">Limit</span></button>
+      <button class="tab tb" data-t="iom" data-c="#fbd0dc" data-e="🕘"><span class="ttx">IOM</span></button>
+      <button class="tab tb" data-t="profile" data-c="#c9f0e0" data-e="👤"><span class="ttx">Profile</span></button>
+      <button class="tab tb" data-t="card" data-c="#d4e4ff" data-e="🪪"><span class="ttx">Card</span></button>
     </div><div class="drop" id="drop" aria-hidden="true"></div></div>
     <div class="card" id="barCard">
       <div class="bar">
@@ -134,11 +136,13 @@
 </div>
 
 <script src="/js/code128.js?v=1"></script>
-<script src="/js/app.js?v=11"></script>
+<script src="/js/app.js?v=12"></script>
 <script src="/js/loader.js?v=1"></script>
 <script src="/js/attendance.js?v=4"></script>
 <script src="/js/punch.js?v=2"></script>
 <script src="/js/salary.js?v=2"></script>
+<script src="/js/tabstyle.js?v=1"></script>
+<script src="/js/card3d.js?v=1"></script>
 
 <script src="/js/machine.js?v=1"></script>
 <script src="/js/glass.js?v=1"></script>
