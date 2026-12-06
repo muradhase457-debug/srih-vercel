@@ -64,7 +64,7 @@
   };
   $("pwd").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
 
-  $("logout").onclick = () => { cred = null; cache = {}; $("out").innerHTML = ""; $("app").style.display = "none"; $("loginCard").style.display = "block"; document.querySelector(".wrap").classList.remove("wide"); setMini(0); };
+  $("logout").onclick = () => { cred = null; cache = {}; $("out").innerHTML = ""; $("salDock").hidden = true; $("app").style.display = "none"; $("loginCard").style.display = "block"; document.querySelector(".wrap").classList.remove("wide"); setMini(0); };
 
   const key = () => $("month").value + "-" + $("year").value;
 
@@ -90,6 +90,7 @@
     if (prevTab !== t || force === "first") popBubble(t);
     document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.t === t));
     $("barCard").style.display = (t === "attendance" || t === "balance" || t === "trend" || t === "iom" || t === "limit" || t === "profile" || t === "card") ? "none" : "block";
+    $("salDock").hidden = t !== "payslip";   // Salary Detector lives only in the Salary tab
     document.querySelector(".wrap").classList.toggle("wide", t === "attendance");   // PC: attendance gets the wide dashboard
     showErr($("err"), "");
     const ck = t + "|" + (t === "profile" ? "" : key());
@@ -400,13 +401,14 @@
 
   function renderProfile(d) {
     const tabs = d.tabs || [];
-    if (!tabs.length) { $("out").innerHTML = '<div class="card"><p class="sub">No profile data found.</p></div>'; return; }
+    if (!tabs.length) { $("out").innerHTML = '<div class="card"><p class="sub">No profile data found.</p></div>'; if (window.bgvMount) window.bgvMount($("out")); return; }
     const cur = tabs.find(t => t.key === profSub) || tabs[0];
     $("out").innerHTML = `<div class="card rise"><div class="me"><div class="av"></div><div><div class="name">${esc(d.name || "Profile")}</div><div class="sub">${esc(d.staffId || "")}</div></div></div></div>
       <div class="card"><div class="pps" id="pps">${tabs.map(t => `<button class="pp${t === cur ? " on" : ""}" data-k="${esc(t.key)}">${PROF_ICON[t.key] || "📄"} ${esc(t.name)}</button>`).join("")}</div>
       <div id="pbody">${profBody(cur)}</div>
       <a class="ext" href="${HRIS_PROFILE}" target="_blank" rel="noopener">Edit profile on HRIS ↗</a></div>`;
     if (cred && cred.photo && IMG_OK.test(cred.photo)) document.querySelector("#out .av").style.background = "url(" + cred.photo + ") center/cover no-repeat, var(--hero) -94px -75px/244px no-repeat";
+    if (window.bgvMount) window.bgvMount($("out"));   // "Choose Background" card at the very end of the Profile tab
     const onPill = document.querySelector("#pps .pp.on"); if (onPill) $("pps").scrollLeft = Math.max(0, onPill.offsetLeft - 24);
     document.querySelectorAll("#pps .pp").forEach(b => b.onclick = () => { profSub = b.dataset.k; renderProfile(d); });
     const btn = $("phbtn");

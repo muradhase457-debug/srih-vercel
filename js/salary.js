@@ -1,4 +1,4 @@
-/* Salary Detector. Opens from the Attendance tab (button under "Last 10 day Punch").
+/* Salary Detector. Opens from the Salary tab (button at the bottom of the page, away from Show / Logout).
    Pick a From month and a To month, tap Calculate, and every month is checked: payslip <-> attendance <-> IOM / leave history.
    Read-only. Uses app.js globals ($, esc, MONTHS, cache, call, key). Nothing is saved or sent anywhere except the normal read requests.
    The company's salary rules are NOT guessed: only numbers and dates that can be compared directly are compared. */
@@ -65,6 +65,7 @@
   }
 
   // ---------- the checks ----------
+  // Only real, directly comparable facts are flagged. Anything that cannot be compared is simply left out of the result.
   const dedSum = (pay, re) => pay ? (pay.deduction || []).filter(x => re.test(x.name || "")).reduce((t, x) => t + (+x.amount || 0), 0) : null;
   function build(m, y, sh, pay, apps) {
     const s = sh.summary, T = today0(), out = [];
@@ -73,48 +74,50 @@
     const cov = r => apps.map[dk(pd(r.date))] || { a: [], p: [] };
     const dates = l => l.map(r => dm(pd(r.date))).join(", ");
     const kinds = l => [...new Set(l.flatMap(r => cov(r).a.map(a => a.kind)))].join(" / ");
+    const add = (st, t, n, v) => out.push({ st, t, n, v: v || "" });
 
-    // 1. payable days
+    // 1. payable days (only when HRIS describes this exact cycle)
     const pm = pay ? String(pay.attendance || "").match(/\d+(\.\d+)?/) : null, pa = pm ? num(pm[0]) : null, pb = sh.exact ? num(s.payableDays) : null;
-    if (pa != null && pb != null) out.push(pa === pb
-      ? { st: "ok", t: "Payable days", aL: "Payslip", aV: pa + " days", bL: "Attendance", bV: pb + " days", n: "Both sides count the same number of days." }
-      : { st: "bad", t: "Payable days", aL: "Payslip", aV: pa + " days", bL: "Attendance", bV: pb + " days", n: "Attendance shows " + plural(Math.abs(pb - pa), "day") + (pb > pa ? " more" : " fewer") + " than the payslip counted." });
-    else out.push({ st: "na", t: "Payable days", n: !pay ? "No payslip found for this month yet." : pa == null ? "The payslip does not show attendance days." : "HRIS summary does not describe this exact cycle, so days cannot be compared." });
+    if (pa != null && pb != null) {
+      if (pa === pb) add("ok", "Payable days");
+      else add("bad", "Payable days", "Attendance shows " + plural(Math.abs(pb - pa), "day") + (pb > pa ? " more" : " fewer") + " than the payslip counted.", "Payslip " + pa + " days, attendance " + pb + " days");
+    }
 
-    // 2. late vs approved IOM / leave, late deduction
+    // 2. late days vs approved IOM / leave, and late deduction
     const lateDed = dedSum(pay, /late|delay/i);
     const lateCov = late.filter(r => cov(r).a.length), latePend = late.filter(r => !cov(r).a.length && cov(r).p.length);
-    let st = "ok", n = late.length ? "Late days have no approved IOM or leave over them." : "No late days in this cycle.";
-    if (lateCov.length) { st = "bad"; n = kinds(lateCov) + " approved for " + dates(lateCov) + ", but the day is still counted Late."; }
-    else if (pay && !late.length && lateDed > 0) { st = "bad"; n = "The payslip has a late deduction, but attendance shows no late day."; }
-    else if (latePend.length) { st = "warn"; n = "IOM / leave for " + dates(latePend) + " is still waiting for approval."; }
-    out.push({ st, t: "Late days", aL: "Attendance", aV: plural(late.length, "day"), bL: "Late deduction", bV: pay ? (lateDed > 0 ? money(lateDed) : "None") : "-", n });
+    if (lateCov.length) add("bad", "Late days", kinds(lateCov) + " is approved for " + dates(lateCov) + ", but the day is still counted Late.");
+    else if (pay && !late.length && lateDed > 0) add("bad", "Late deduction", "The payslip has a late deduction, but attendance shows no late day.", "Deducted " + money(lateDed));
+    else if (latePend.length) add("warn", "Late days", "IOM / leave for " + dates(latePend) + " is still waiting for approval.");
+    else add("ok", "Late days");
 
-    // 3. absent / unpaid leave
+    // 3. absent days vs approved IOM / leave, and absent deduction
     const lwp = sh.exact ? (+s.leaveWithoutPay || 0) : 0, absDed = dedSum(pay, /absent|lwp|without|unpaid/i);
     const absCov = absent.filter(r => cov(r).a.length), absPend = absent.filter(r => !cov(r).a.length && cov(r).p.length);
-    st = "ok"; n = absent.length ? "No approved IOM or leave covers these days." : "No absent days in this cycle.";
-    if (absCov.length) { st = "bad"; n = kinds(absCov) + " approved for " + dates(absCov) + ", but the day is counted Absent."; }
-    else if (pay && !absent.length && !lwp && absDed > 0) { st = "bad"; n = "The payslip has an absent / unpaid deduction, but attendance shows none."; }
-    else if (absPend.length) { st = "warn"; n = "IOM / leave for " + dates(absPend) + " is still waiting for approval."; }
-    out.push({ st, t: "Absent and unpaid leave", aL: "Attendance", aV: plural(absent.length, "day") + (lwp ? " + " + lwp + " unpaid" : ""), bL: "Deduction", bV: pay ? (absDed > 0 ? money(absDed) : "None") : "-", n });
+    if (absCov.length) add("bad", "Absent days", kinds(absCov) + " is approved for " + dates(absCov) + ", but the day is counted Absent.");
+    else if (pay && !absent.length && !lwp && absDed > 0) add("bad", "Absent deduction", "The payslip has an absent / unpaid deduction, but attendance shows none.", "Deducted " + money(absDed));
+    else if (absPend.length) add("warn", "Absent days", "IOM / leave for " + dates(absPend) + " is still waiting for approval.");
+    else add("ok", "Absent days");
 
-    // 4. net pay arithmetic
-    const net = pay ? num(pay.net) : null;
-    if (pay && net != null) {
-      const calc = (+pay.totalAllowance || 0) - (+pay.totalDeduction || 0), okk = Math.abs(calc - net) <= 1;
-      out.push({ st: okk ? "ok" : "bad", t: "Net pay", aL: "Allowance - Deduction", aV: money(calc), bL: "Net pay on payslip", bV: money(net), n: okk ? "Total allowance minus total deduction equals the net pay." : "The numbers do not add up (difference " + money(Math.abs(calc - net)) + "). It may be an advance or adjustment. Ask HR." });
-    } else out.push({ st: "na", t: "Net pay", n: "No payslip found for this month yet." });
+    // 4. net pay must equal bank pay + cash pay on the same payslip.
+    //    (The payslip list holds only add-ons such as OT, not the basic pay, so "allowance - deduction" can never be used here.)
+    const net = pay ? num(pay.net) : null, paid = pay ? (num(pay.bank) || 0) + (num(pay.cash) || 0) : 0;
+    if (pay && net != null && paid > 0) {
+      if (Math.abs(net - paid) <= 1) add("ok", "Net pay");
+      else add("bad", "Net pay", "Net pay is not the same as bank pay plus cash pay on the payslip.", "Net " + money(net) + ", bank + cash " + money(paid));
+    }
 
     // 5. applications still waiting inside the cycle
     const wait = apps.list.filter(a => a.pending && a.to >= sh.start && a.from <= sh.end);
-    out.push({ st: wait.length ? "warn" : "ok", t: "Applications waiting", aL: "Pending", aV: String(wait.length), n: wait.length ? wait.map(a => a.kind + " " + dm(a.from) + (+a.to !== +a.from ? "-" + dm(a.to) : "")).join(", ") + " not approved yet. It may not be in this salary." : (apps.ok ? "No leave or IOM is waiting in this cycle." : "Leave / IOM history could not be loaded.") });
+    if (wait.length) add("warn", "Waiting for approval", wait.map(a => a.kind + " " + dm(a.from) + (+a.to !== +a.from ? "-" + dm(a.to) : "")).join(", ") + " not approved yet. It may not be in this salary.");
+    else add("ok", "Waiting for approval");
     return out;
   }
-  function hrText(label, cks) {
-    const bad = cks.filter(c => c.st === "bad");
-    return "Subject: Please check my " + label + " salary\n\nDear Sir / Madam,\n\nWhile comparing my " + label + " payslip with my HRIS attendance, IOM and leave records, I found:\n\n" +
-      bad.map((c, i) => (i + 1) + ") " + c.t + ": " + c.n + (c.aV ? " (" + c.aL + ": " + c.aV + (c.bV ? "; " + c.bL + ": " + c.bV : "") + ")" : "")).join("\n") +
+  function hrText(res) {
+    const bad = res.filter(r => r.cks.some(c => c.st === "bad"));
+    const label = res.length === 1 ? res[0].label : res[0].label + " to " + res[res.length - 1].label;
+    return "Subject: Please check my salary (" + label + ")\n\nDear Sir / Madam,\n\nWhile comparing my payslip with my HRIS attendance, IOM and leave records, I found:\n\n" +
+      bad.map(r => r.label + "\n" + r.cks.filter(c => c.st === "bad").map((c, i) => "  " + (i + 1) + ") " + c.t + ": " + c.n + (c.v ? " (" + c.v + ")" : "")).join("\n")).join("\n\n") +
       "\n\nPlease check and let me know. I can share any document if needed.\n\nThank you.";
   }
 
@@ -175,38 +178,42 @@
   }
 
   function show(res) {
-    let ok = 0, bad = 0, warn = 0;
-    res.forEach(r => r.cks.forEach(c => { if (c.st === "ok") ok++; else if (c.st === "bad") bad++; else if (c.st === "warn") warn++; }));
-    const tot = ok + bad + warn, pct = tot ? ok / tot : 0;
-    const tone = bad ? "bad" : warn ? "warn" : "good";
-    const head = !tot ? "Nothing to compare" : bad ? plural(bad, "thing") + " to check" : warn ? "Looks fine, " + plural(warn, "note") : "Everything matches";
-    const sentence = !tot ? "No readable data was found for these months." : bad ? "Show the red items to HR. The message button writes it for you." : warn ? "Some applications are still waiting for approval." : "Payslip, attendance, IOM and leave agree with each other.";
-    const C = 2 * Math.PI * 52;
+    const T = res.length, st = r => r.err || !r.cks.length ? "na" : r.cks.some(c => c.st === "bad") ? "bad" : r.cks.some(c => c.st === "warn") ? "warn" : "good";
+    const nGood = res.filter(r => st(r) === "good").length;
+    let bad = 0, warn = 0;
+    res.forEach(r => r.cks.forEach(c => { if (c.st === "bad") bad++; else if (c.st === "warn") warn++; }));
+    const readable = res.filter(r => st(r) !== "na").length;
+    const tone = bad ? "bad" : warn ? "warn" : readable ? "good" : "warn";
+    const head = !readable ? "Nothing to compare" : bad ? plural(bad, "thing") + " to check" : warn ? "Looks fine, " + plural(warn, "note") : "Everything matches";
+    const sentence = !readable ? "No readable data was found for these months." : bad ? "Open a red month to see it. The button below writes the message for HR." : warn ? "Some applications are still waiting for approval." : "Payslip, attendance, IOM and leave agree.";
+    const C = 2 * Math.PI * 52, pct = T ? nGood / T : 0;
     const cards = res.map((r, i) => {
-      const nb = r.cks.filter(c => c.st === "bad").length, nw = r.cks.filter(c => c.st === "warn").length;
-      const cnt = r.cks.filter(c => c.st !== "na").length;
-      const pill = r.err || !cnt ? '<span class="sdpill na">No data</span>' : nb ? '<span class="sdpill bad">' + nb + " to check</span>" : nw ? '<span class="sdpill warn">' + nw + " note" + (nw > 1 ? "s" : "") + "</span>" : '<span class="sdpill good">All match</span>';
+      const s = st(r), issues = r.cks.filter(c => c.st === "bad" || c.st === "warn");
+      const nb = issues.filter(c => c.st === "bad").length, nw = issues.length - nb;
+      const pill = s === "na" ? '<span class="sdpill na">' + (r.err ? "No data" : "No payslip") + "</span>" : nb ? '<span class="sdpill bad">' + nb + " to check</span>" : nw ? '<span class="sdpill warn">' + nw + " note" + (nw > 1 ? "s" : "") + "</span>" : '<span class="sdpill good">✓ Matches</span>';
       const net = r.pay && num(r.pay.net) != null ? '<span class="sdnet">Net ' + esc(money(num(r.pay.net))) + "</span>" : "";
-      const body = r.err ? '<p class="sdn">' + esc(r.err) + "</p>" : r.cks.map((c, j) => {
-        const vals = c.aV ? '<div class="sdvs"><div><small>' + esc(c.aL) + "</small><b>" + esc(c.aV) + "</b></div>" + (c.bV ? '<div class="sdvs-m ' + c.st + '"></div><div><small>' + esc(c.bL) + "</small><b>" + esc(c.bV) + "</b></div>" : "") + "</div>" : "";
-        return '<div class="ck ' + c.st + '" style="--j:' + j + '"><span class="ckd" aria-hidden="true">' + (c.st === "ok" ? "✓" : c.st === "bad" ? "✕" : c.st === "warn" ? "!" : "–") + '</span><div><b>' + esc(c.t) + "</b>" + vals + '<p class="sdn">' + esc(c.n) + "</p></div></div>";
-      }).join("") + (nb ? '<button class="sdhr" type="button" data-hr="' + i + '">Copy message for HR</button><textarea class="sdta" id="sdta' + i + '" readonly hidden aria-label="Message for HR"></textarea><span class="sdcp" id="sdcp' + i + '" aria-live="polite"></span>' : "");
-      return '<details class="mc ' + (nb ? "bad" : nw ? "warn" : "good") + '" style="--i:' + i + '"' + (nb || nw || i === 0 ? " open" : "") + "><summary><div><b>" + esc(r.label) + "</b>" + net + "</div>" + pill + '<span class="sdch" aria-hidden="true">›</span></summary><div class="mcb">' + body + "</div></details>";
+      const top = "<div><b>" + esc(r.label) + "</b>" + net + "</div>" + pill;
+      if (r.err || !issues.length) return '<div class="mc ' + s + '" style="--i:' + i + '"><div class="mcs-top">' + top + '</div>' + (r.err ? '<p class="sdn pad">' + esc(r.err) + "</p>" : "") + "</div>";
+      const body = issues.map(c => '<div class="ck ' + c.st + '"><span class="ckd" aria-hidden="true">' + (c.st === "bad" ? "✕" : "!") + '</span><div><b>' + esc(c.t) + '</b><p class="sdn">' + esc(c.n) + "</p>" + (c.v ? '<p class="sdv2">' + esc(c.v) + "</p>" : "") + "</div></div>").join("");
+      return '<details class="mc ' + s + '" style="--i:' + i + '"><summary>' + top + '<span class="sdch" aria-hidden="true">›</span></summary><div class="mcb">' + body + "</div></details>";
     }).join("");
-    sub(res.length === 1 ? res[0].label : res[0].label + " to " + res[res.length - 1].label);
+    sub(T === 1 ? res[0].label : res[0].label + " to " + res[T - 1].label);
     $b().innerHTML = '<div class="sdres ' + tone + '"><div class="sdhero"><div class="aura ' + tone + '"><i class="a1"></i><i class="a2"></i><i class="a3"></i><b class="core"></b>' +
       '<svg class="scr" viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52" style="--len:' + (C * pct).toFixed(1) + ";--c:" + C.toFixed(1) + '"/></svg>' +
-      '<div class="scn"><b id="sdN" data-to="' + ok + '">0</b><span>of ' + tot + " matched</span></div></div>" +
-      '<h3 class="sdh">' + esc(head) + "</h3><p class=\"sdp\">" + esc(sentence) + '</p></div><div class="mcs">' + cards + '</div><button class="sdagain" id="sdAgain" type="button">Check other months</button>' +
-      '<p class="sdfine">Only numbers and dates that can be compared directly are checked. Whether a deduction follows company rules is for HR to decide.</p></div>';
+      '<div class="scn"><b id="sdN" data-to="' + nGood + '">0</b><span>of ' + T + " OK</span></div></div>" +
+      '<h3 class="sdh">' + esc(head) + "</h3><p class=\"sdp\">" + esc(sentence) + '</p></div><div class="mcs">' + cards + "</div>" +
+      (bad ? '<button class="sdhr" id="sdHr" type="button">Copy message for HR</button><textarea class="sdta" id="sdTa" readonly hidden aria-label="Message for HR"></textarea><span class="sdcp" id="sdCp" aria-live="polite"></span>' : "") +
+      '<button class="sdagain" id="sdAgain" type="button">Check other months</button>' +
+      '<p class="sdfine">Only numbers and dates that can be compared directly are checked. HR decides if a deduction follows company rules.</p></div>';
     box.classList.remove("burst"); void box.offsetWidth; box.classList.add("burst");
     countTo($b().querySelector("#sdN"));
     $b().querySelector("#sdAgain").onclick = () => { run++; picker(); };
-    $b().querySelectorAll("[data-hr]").forEach(btn => btn.onclick = async () => {
-      const i = +btn.dataset.hr, txt = hrText(res[i].label, res[i].cks), ta = $b().querySelector("#sdta" + i), cp = $b().querySelector("#sdcp" + i);
+    const hb = $b().querySelector("#sdHr");
+    if (hb) hb.onclick = async () => {
+      const txt = hrText(res), ta = $b().querySelector("#sdTa"), cp = $b().querySelector("#sdCp");
       try { await navigator.clipboard.writeText(txt); cp.textContent = "Copied. Paste it in your message to HR."; }
       catch (e) { ta.hidden = false; ta.value = txt; ta.focus(); ta.select(); cp.textContent = "Select and copy this text."; }
-    });
+    };
   }
   function countTo(el) {
     if (!el) return; const to = +el.dataset.to || 0;
