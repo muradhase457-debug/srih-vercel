@@ -416,7 +416,6 @@
   // ---- 3D hero + theme ----
   function setMini(on){document.querySelector(".wrap").classList.toggle("mini",!!on);scrollTo(0,0)}
   (function(){const r=document.documentElement;try{const v=localStorage.getItem("srih_theme");if(v)r.dataset.theme=v}catch(e){}
-    $("thm").onclick=()=>{const d=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches,v=d?"light":"dark";r.dataset.theme=v;try{localStorage.setItem("srih_theme",v)}catch(e){}};
     const T=$("tl"),S=$("st");
     function set(rx,ry,mx,my){T.style.setProperty("--rx",rx+"deg");T.style.setProperty("--ry",ry+"deg");T.style.setProperty("--mx",mx+"%");T.style.setProperty("--my",my+"%")}
     function pt(e){const t=e.touches?e.touches[0]:e,b=S.getBoundingClientRect(),x=(t.clientX-b.left)/b.width,y=(t.clientY-b.top)/b.height;set(((.5-y)*26).toFixed(1),((x-.5)*30).toFixed(1),(x*100).toFixed(0),(y*100).toFixed(0))}

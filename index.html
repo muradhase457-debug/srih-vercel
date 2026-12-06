@@ -14,6 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HRM-MD">
 <title>HRM by MD</title>
+<script>try{var t=localStorage.getItem("srih_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="/css/base.css?v=1"><link rel="stylesheet" href="/css/layout.css?v=1">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/bubble.css?v=1">
@@ -24,11 +25,11 @@
 <link rel="stylesheet" href="/css/attendance.css?v=2">
 <link rel="stylesheet" href="/css/loader.css?v=1">
 <link rel="stylesheet" href="/css/bgvideo.css?v=1">
+<link rel="stylesheet" href="/css/lamp.css?v=1">
 <link rel="preload" as="image" href="/hero.webp" type="image/webp">
 </head>
 <body>
 <div class="wrap">
-  <button class="th" id="thm" aria-label="Theme">◐</button>
   <div class="stage" id="st"><div class="tilt" id="tl"><div class="art"><b class="spec"></b><b class="shn"></b></div><div class="halo"></div><div class="fx"><i class="gl"></i><i class="wf"></i><i class="wf b"></i><i class="ms"></i><i class="fm"></i><b class="bb" style="--x:21.5%;--d:0s;--dx:-6px"></b><b class="bb" style="--x:23.5%;--d:0.4s;--dx:4px"></b><b class="bb" style="--x:25.5%;--d:0.9s;--dx:-3px"></b><b class="bb" style="--x:27.5%;--d:1.3s;--dx:7px"></b><b class="bb" style="--x:29%;--d:1.7s;--dx:-5px"></b><b class="bb" style="--x:24.5%;--d:2s;--dx:5px"></b><i class="pg"></i><i class="rp"></i><i class="rp b"></i><div class="cl" id="cl"><i class="tk"></i><i class="hh" id="ckh"></i><i class="mh" id="ckm"></i><i class="sh" id="cks"></i><i class="cp"></i></div><b class="sk" style="--x:52%;--y:83.5%;--d:0s"></b><b class="sk" style="--x:58.5%;--y:82%;--d:0.5s"></b><b class="sk" style="--x:66%;--y:84.5%;--d:1.0s"></b><b class="sk" style="--x:72%;--y:82.5%;--d:1.5s"></b><b class="sk" style="--x:78%;--y:84%;--d:0.8s"></b><b class="sk" style="--x:83%;--y:82%;--d:2.0s"></b><i class="dt" style="--x:9%;--y:44%;--d:0s;--t:7s"></i><i class="dt" style="--x:13%;--y:32%;--d:2.5s;--t:8s"></i><i class="dt" style="--x:7%;--y:24%;--d:4s;--t:6.5s"></i><i class="dt" style="--x:90%;--y:38%;--d:1s;--t:7.5s"></i><i class="dt" style="--x:87%;--y:26%;--d:3.2s;--t:8s"></i><i class="dt" style="--x:92%;--y:50%;--d:5s;--t:6.8s"></i><i class="dt" style="--x:18%;--y:52%;--d:1.8s;--t:9s"></i><i class="dt" style="--x:83%;--y:46%;--d:4.4s;--t:7.2s"></i></div><div class="lyr" style="--z:22px"><div class="c2"></div></div><div class="lyr" style="--z:46px"><div class="c1"></div></div><div class="ring"></div><div class="orbit"><i style="--r:calc(var(--w)*.27);--t:8s;--o:-0s"></i><i style="--r:calc(var(--w)*.27);--t:8s;--o:-4s"></i><i style="--r:calc(var(--w)*.33);--t:12s;--o:-3s"></i><i style="--r:calc(var(--w)*.33);--t:12s;--o:-9s"></i></div></div><div class="gs"></div></div>
 <span class="brand">PRAN-RFL · HRM by MD</span>
   <p class="tag">Dear Sir ~ Welcome to Our Site ✨</p>
@@ -104,8 +105,34 @@
   </div>
 </div>
 
+<div class="plamp" id="plamp">
+  <svg viewBox="0 0 96 250" width="96" height="250" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="plGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd25e" stop-opacity=".85"/><stop offset=".38" stop-color="#ffc247" stop-opacity=".4"/><stop offset="1" stop-color="#ffb52e" stop-opacity="0"/></radialGradient>
+      <radialGradient id="plOn" cx="42%" cy="38%" r="75%"><stop offset="0" stop-color="#fffdf0"/><stop offset=".45" stop-color="#ffe07a"/><stop offset="1" stop-color="#ffb938"/></radialGradient>
+      <radialGradient id="plOff" cx="40%" cy="34%" r="80%"><stop offset="0" stop-color="#7b838b"/><stop offset=".55" stop-color="#3a4046"/><stop offset="1" stop-color="#1b1f23"/></radialGradient>
+    </defs>
+    <path class="pl-cord-h" id="plampCordA" d="M48 -6L48 76"/>
+    <path class="pl-cord" id="plampCordB" d="M48 -6L48 76"/>
+    <g id="plampBulb" transform="translate(48 76)">
+      <circle class="pl-glow" cx="0" cy="31" r="36" fill="url(#plGlow)"/>
+      <rect class="pl-sock" x="-5.5" y="0" width="11" height="14" rx="2.4"/>
+      <path class="pl-thr" d="M-5.5 4.6H5.5M-5.5 8.2H5.5M-5.5 11.6H5.5"/>
+      <rect class="pl-sock" x="-6.8" y="13" width="13.6" height="3.4" rx="1.4"/>
+      <path class="pl-sock-hi" d="M-3.6 1.6V12"/>
+      <path class="pl-glass-off" fill="url(#plOff)" d="M-5 16.4L-5 19.8C-13.2 22.8 -14.6 33.5 -8.2 40C-4.6 43.6 4.6 43.6 8.2 40C14.6 33.5 13.2 22.8 5 19.8L5 16.4Z"/>
+      <path class="pl-glass-on" fill="url(#plOn)" d="M-5 16.4L-5 19.8C-13.2 22.8 -14.6 33.5 -8.2 40C-4.6 43.6 4.6 43.6 8.2 40C14.6 33.5 13.2 22.8 5 19.8L5 16.4Z"/>
+      <path class="pl-rim" d="M-5 16.4L-5 19.8C-13.2 22.8 -14.6 33.5 -8.2 40C-4.6 43.6 4.6 43.6 8.2 40C14.6 33.5 13.2 22.8 5 19.8L5 16.4Z"/>
+      <path class="pl-fil-off" d="M-2 19.5L-3.2 35.5L0 31.5L3.2 35.5L2 19.5"/>
+      <path class="pl-fil-on" d="M-2 19.5L-3.2 35.5L0 31.5L3.2 35.5L2 19.5"/>
+      <ellipse class="pl-spec" cx="-6" cy="27" rx="1.9" ry="4.2" transform="rotate(-18 -6 27)"/>
+    </g>
+  </svg>
+  <div class="pl-hit" id="plampHit" role="switch" aria-checked="false" aria-label="Dark mode. Pull the lamp cord to switch day and night" tabindex="0"></div>
+</div>
+
 <script src="/js/code128.js?v=1"></script>
-<script src="/js/app.js?v=7"></script>
+<script src="/js/app.js?v=8"></script>
 <script src="/js/loader.js?v=1"></script>
 <script src="/js/attendance.js?v=2"></script>
 <script src="/js/punch.js?v=2"></script>
@@ -114,5 +141,6 @@
 <script src="/js/glass.js?v=1"></script>
 <script src="/js/clock.js?v=1"></script>
 <script src="/js/bgvideo.js?v=1"></script>
+<script src="/js/lamp.js?v=1"></script>
 </body>
 </html>
