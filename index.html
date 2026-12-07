@@ -8,8 +8,9 @@
 <meta name="theme-color" content="#c3ccd3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a2229" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HRM-MD">
@@ -23,18 +24,19 @@
 <link rel="stylesheet" href="/css/hr360.css?v=1">
 <link rel="stylesheet" href="/css/punch.css?v=2">
 <link rel="stylesheet" href="/css/attendance.css?v=2">
-<link rel="stylesheet" href="/css/loader.css?v=1">
+<link rel="stylesheet" href="/css/loader.css?v=2">
 <link rel="stylesheet" href="/css/bgvideo.css?v=2">
 <link rel="stylesheet" href="/css/lamp.css?v=1">
 <link rel="stylesheet" href="/css/salary.css?v=2">
 <link rel="stylesheet" href="/css/tabs3d.css?v=3">
 <link rel="stylesheet" href="/css/cards3d.css?v=2">
 <link rel="stylesheet" href="/css/pframe.css?v=2">
-<link rel="preload" as="image" href="/hero.webp" type="image/webp">
+<link rel="preload" as="image" href="/video/cube-poster.webp" type="image/webp">
+<link rel="stylesheet" href="/css/cube.css?v=1">
 </head>
 <body>
 <div class="wrap">
-  <div class="stage" id="st"><div class="tilt" id="tl"><div class="art"><b class="spec"></b><b class="shn"></b></div><div class="halo"></div><div class="fx"><i class="gl"></i><i class="wf"></i><i class="wf b"></i><i class="ms"></i><i class="fm"></i><b class="bb" style="--x:21.5%;--d:0s;--dx:-6px"></b><b class="bb" style="--x:23.5%;--d:0.4s;--dx:4px"></b><b class="bb" style="--x:25.5%;--d:0.9s;--dx:-3px"></b><b class="bb" style="--x:27.5%;--d:1.3s;--dx:7px"></b><b class="bb" style="--x:29%;--d:1.7s;--dx:-5px"></b><b class="bb" style="--x:24.5%;--d:2s;--dx:5px"></b><i class="pg"></i><i class="rp"></i><i class="rp b"></i><div class="cl" id="cl"><i class="tk"></i><i class="hh" id="ckh"></i><i class="mh" id="ckm"></i><i class="sh" id="cks"></i><i class="cp"></i></div><b class="sk" style="--x:52%;--y:83.5%;--d:0s"></b><b class="sk" style="--x:58.5%;--y:82%;--d:0.5s"></b><b class="sk" style="--x:66%;--y:84.5%;--d:1.0s"></b><b class="sk" style="--x:72%;--y:82.5%;--d:1.5s"></b><b class="sk" style="--x:78%;--y:84%;--d:0.8s"></b><b class="sk" style="--x:83%;--y:82%;--d:2.0s"></b><i class="dt" style="--x:9%;--y:44%;--d:0s;--t:7s"></i><i class="dt" style="--x:13%;--y:32%;--d:2.5s;--t:8s"></i><i class="dt" style="--x:7%;--y:24%;--d:4s;--t:6.5s"></i><i class="dt" style="--x:90%;--y:38%;--d:1s;--t:7.5s"></i><i class="dt" style="--x:87%;--y:26%;--d:3.2s;--t:8s"></i><i class="dt" style="--x:92%;--y:50%;--d:5s;--t:6.8s"></i><i class="dt" style="--x:18%;--y:52%;--d:1.8s;--t:9s"></i><i class="dt" style="--x:83%;--y:46%;--d:4.4s;--t:7.2s"></i></div><div class="lyr" style="--z:22px"><div class="c2"></div></div><div class="lyr" style="--z:46px"><div class="c1"></div></div><div class="ring"></div><div class="orbit"><i style="--r:calc(var(--w)*.27);--t:8s;--o:-0s"></i><i style="--r:calc(var(--w)*.27);--t:8s;--o:-4s"></i><i style="--r:calc(var(--w)*.33);--t:12s;--o:-3s"></i><i style="--r:calc(var(--w)*.33);--t:12s;--o:-9s"></i></div></div><div class="gs"></div></div>
+  <div class="stage" id="st"><div class="tilt" id="tl"><div class="art"><video class="cv" id="heroVid" poster="/video/cube-poster.webp" muted loop autoplay playsinline preload="auto" disablepictureinpicture aria-label="HRM by MD"><source src="/video/cube-hero.webm" type="video/webm"><source src="/video/cube-hero.mp4" type="video/mp4"></video><b class="spec"></b></div></div><div class="gs"></div></div>
 <span class="brand">PRAN-RFL · HRM by MD</span>
   <p class="tag">Dear Sir ~ Welcome to Our Site ✨</p>
   <!-- LOGIN -->
@@ -138,7 +140,8 @@
 
 <script src="/js/code128.js?v=1"></script>
 <script src="/js/app.js?v=13"></script>
-<script src="/js/loader.js?v=1"></script>
+<script src="/js/loader.js?v=2"></script>
+<script src="/js/cube.js?v=1"></script>
 <script src="/js/pframe.js?v=2"></script>
 <script src="/js/attendance.js?v=5"></script>
 <script src="/js/punch.js?v=2"></script>

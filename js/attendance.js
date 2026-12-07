@@ -102,7 +102,7 @@
     const ok = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/;
     return (cred && cred.photo) ? cred.photo : (d.photo && ok.test(d.photo)) ? d.photo : photoUrl(s.staffId || (cred && cred.id));
   };
-  const avatar = (d, s) => `<div class="av" style="background:url(${avatarSrc(d, s)}) center/cover no-repeat,var(--hero) -94px -75px/244px no-repeat"></div>`;
+  const avatar = (d, s) => `<div class="av" style="background:url(${avatarSrc(d, s)}) center/cover no-repeat,var(--hero) center/cover no-repeat"></div>`;
   // photo + name row: the chosen profile frame (js/pframe.js). Falls back to the old plain row if that file is missing.
   const idRow = (d, s, D, C0, exact, lateMin) => window.pfRow
     ? `<div class="card rise o1 pfcard">${window.pfRow({ photo: avatarSrc(d, s), name: s.name || "My Attendance",

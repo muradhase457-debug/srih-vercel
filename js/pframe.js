@@ -40,7 +40,7 @@
     var lines = (o.lines || []).filter(function (x) { return x && x[1] != null && x[1] !== ""; }).map(function (x) {
       return "<span><i>" + esc(x[0]) + ":</i> " + esc(x[1]) + "</span>";
     }).join("");
-    var ph = o.photo ? ' style="background:url(' + cssUrl(o.photo) + ') center/cover no-repeat,var(--hero) -94px -75px/244px no-repeat"' : "";
+    var ph = o.photo ? ' style="background:url(' + cssUrl(o.photo) + ') center/cover no-repeat,var(--hero) center/cover no-repeat"' : "";
     return '<div class="pfr' + (o.ring ? " hasring" : "") + '" data-pf="' + cur.id + '">' +
       '<div class="pfr-fr">' +
       '<div class="av"' + ph + '></div>' +

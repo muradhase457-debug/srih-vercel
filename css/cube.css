@@ -1,0 +1,4 @@
+/* Hero = the glass-cube video (replaces the old picture). It keeps the tilt + soft highlight of the old hero. */
+.art video.cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;background:#0a2a5e}
+.art{background:#0a2a5e}
+.art .spec{z-index:1}
