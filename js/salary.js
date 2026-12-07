@@ -48,10 +48,10 @@
     if (!b && !i) out.ok = false;
     const push = (rows, kind) => (rows || []).forEach(r => {
       const from = pd(r.from), to = pd(r.to) || from; if (!from) return;
-      const st = String(r.statusName || r.status || "");
-      const rejected = /reject|cancel|den|declin/i.test(st);
-      const approved = !rejected && /approv/i.test(st) && !/pending|not\s*approv|un-?approv/i.test(st);
-      out.list.push({ kind, from, to, approved, rejected, pending: !approved && !rejected });
+      // Only a FULLY approved application (Final approver done) may count as approved. "1st Approved" is still waiting.
+      const ap = Approval.parse(r.statusName || r.status || "");
+      const rejected = ap.isRejected, approved = ap.isFinal;
+      out.list.push({ kind, from, to, approved, rejected, partial: ap.isPartial, pending: !approved && !rejected });
     });
     push(b && b.history, "Leave"); push(i && i.history, "IOM");
     out.list.forEach(a => {
@@ -75,6 +75,8 @@
     const dates = l => l.map(r => dm(pd(r.date))).join(", ");
     const kinds = l => [...new Set(l.flatMap(r => cov(r).a.map(a => a.kind)))].join(" / ");
     const add = (st, t, n, v) => out.push({ st, t, n, v: v || "" });
+    // wording for applications that are not fully approved: say "Final approval" when the 1st approver has already approved
+    const waitFor = l => { const ps = l.flatMap(r => cov(r).p); return ps.length && ps.every(a => a.partial) ? "Final approval (1st approver has approved)" : ps.some(a => a.partial) ? "approval (some only have 1st approval)" : "approval"; };
 
     // 1. payable days (only when HRIS describes this exact cycle)
     const pm = pay ? String(pay.attendance || "").match(/\d+(\.\d+)?/) : null, pa = pm ? num(pm[0]) : null, pb = sh.exact ? num(s.payableDays) : null;
@@ -88,7 +90,7 @@
     const lateCov = late.filter(r => cov(r).a.length), latePend = late.filter(r => !cov(r).a.length && cov(r).p.length);
     if (lateCov.length) add("bad", "Late days", kinds(lateCov) + " is approved for " + dates(lateCov) + ", but the day is still counted Late.");
     else if (pay && !late.length && lateDed > 0) add("bad", "Late deduction", "The payslip has a late deduction, but attendance shows no late day.", "Deducted " + money(lateDed));
-    else if (latePend.length) add("warn", "Late days", "IOM / leave for " + dates(latePend) + " is still waiting for approval.");
+    else if (latePend.length) add("warn", "Late days", "IOM / leave for " + dates(latePend) + " is still waiting for " + waitFor(latePend) + ".");
     else add("ok", "Late days");
 
     // 3. absent days vs approved IOM / leave, and absent deduction
@@ -96,7 +98,7 @@
     const absCov = absent.filter(r => cov(r).a.length), absPend = absent.filter(r => !cov(r).a.length && cov(r).p.length);
     if (absCov.length) add("bad", "Absent days", kinds(absCov) + " is approved for " + dates(absCov) + ", but the day is counted Absent.");
     else if (pay && !absent.length && !lwp && absDed > 0) add("bad", "Absent deduction", "The payslip has an absent / unpaid deduction, but attendance shows none.", "Deducted " + money(absDed));
-    else if (absPend.length) add("warn", "Absent days", "IOM / leave for " + dates(absPend) + " is still waiting for approval.");
+    else if (absPend.length) add("warn", "Absent days", "IOM / leave for " + dates(absPend) + " is still waiting for " + waitFor(absPend) + ".");
     else add("ok", "Absent days");
 
     // 4. net pay must equal bank pay + cash pay on the same payslip.
@@ -109,7 +111,7 @@
 
     // 5. applications still waiting inside the cycle
     const wait = apps.list.filter(a => a.pending && a.to >= sh.start && a.from <= sh.end);
-    if (wait.length) add("warn", "Waiting for approval", wait.map(a => a.kind + " " + dm(a.from) + (+a.to !== +a.from ? "-" + dm(a.to) : "")).join(", ") + " not approved yet. It may not be in this salary.");
+    if (wait.length) add("warn", "Waiting for approval", wait.map(a => a.kind + " " + dm(a.from) + (+a.to !== +a.from ? "-" + dm(a.to) : "") + (a.partial ? " (1st approved, Final pending)" : "")).join(", ") + " not fully approved yet. It may not be in this salary.");
     else add("ok", "Waiting for approval");
     return out;
   }

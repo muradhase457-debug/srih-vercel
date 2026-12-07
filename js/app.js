@@ -144,7 +144,8 @@
     if (window.punchWarm) window.punchWarm();
   }
 
-  function chipCls(st) { st = String(st||"").toLowerCase(); return /approv/.test(st) ? "c-g" : /reject|cancel|den|declin/.test(st) ? "c-r" : "c-a"; }
+  // Badge colour comes from approval.js ONLY (green = fully approved, amber = waiting / 1st approved, red = rejected)
+  function chipCls(st) { return Approval.chip(st); }
   function histCards(hh) {
     const H = (hh && hh.headers) || [], R = (hh && hh.rows) || [];
     if (!R.length) return '<p class="sub" style="margin-top:10px">No history found.</p>';
@@ -172,15 +173,9 @@
   const stText = r => r.statusName || (String(r.status) === "0" ? "Pending" : (r.status == null || r.status === "" ? "" : "Status " + r.status));
   function reloadTab() { Object.keys(cache).forEach(k => { if (k.startsWith(tab + "|")) delete cache[k]; }); switchTab(tab, true); }
 
-  // Approval steps: Applied -> First approver -> Final approver -> Approved. The current step is read from the status text HR-360 sends.
-  function stepsHtml(st, fa, fin) {
-    const t = String(st || "").toLowerCase();
-    if (/reject|cancel|den|declin/.test(t)) return "";
-    const done = /approv/.test(t) && !/pending|not\s*approv|un-?approv/.test(t);
-    const cur = done ? 4 : /final|2nd|second|level\s*2/.test(t) ? 2 : 1;
-    const L = [["Applied", ""], ["First approver", fa], ["Final approver", fin], ["Approved", ""]];
-    return `<div class="stp" style="--p:${Math.min(cur, 3)}"><i></i>${L.map((x, i) => `<span class="${i < cur ? "d" : i === cur ? "c" : ""}">${x[0]}${x[1] ? `<small>${esc(x[1])}</small>` : ""}</span>`).join("")}</div>`;
-  }
+  // Approval steps: Applied -> First approver -> Final approver -> Approved.
+  // What the status means is decided in js/approval.js (never test the status text here with a raw regex).
+  function stepsHtml(st, fa, fin) { return Approval.render(st, fa, fin); }
   function histNew(rows, leave, fa, fin) {
     if (!rows || !rows.length) return '<p class="sub" style="margin-top:10px">No history found.</p>';
     return rows.map(r => {

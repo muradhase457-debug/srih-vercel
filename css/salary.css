@@ -125,6 +125,13 @@
 .stp span.c::before{background:var(--gold);border-color:var(--gold);animation:stpp 1.6s ease-in-out infinite}
 @keyframes stpp{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--gold) 28%,transparent)}}
 .stp span.d,.stp span.c{color:var(--ink)}
-.stp span small{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-top:1px}
+.stp span small{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.stp span em{display:block;font-style:normal;font-size:9.5px;font-weight:700;color:var(--muted);opacity:.75;margin-top:1px;font-variant-numeric:tabular-nums}
+/* a step that is NOT reached yet must look clearly empty (never ticked) */
+.stp span:not(.d):not(.c){opacity:.6}
+/* one clear sentence under the line, so nobody has to guess what the dots mean */
+.stn{margin-top:10px;text-align:center;font-size:11px;font-weight:800;letter-spacing:.2px;color:var(--muted)}
+.stn.s-first,.stn.s-pending{color:var(--amber)}
+.stn.s-final{color:var(--green)}
 
 @media (prefers-reduced-motion:reduce){.sdv *,.sdv::after,.stp *,.stp::before{animation:none!important;transition:none!important}.sdv .aura i{display:none}}
