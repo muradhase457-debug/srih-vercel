@@ -4,7 +4,7 @@
 (function () {
   var KEY = "srih_pframe";
   var FR = [
-    { id: "blue", name: "Blue Porcelain", note: "Default", img: "/img/frames/blue.webp" },
+    { id: "blue", name: "Blue Porcelain", note: "Default", img: "/img/frames/blue.webp?v=2" },
     { id: "red", name: "Royal Crown", note: "Red and gold", img: "/img/frames/red.webp" }
   ];
   function find(id) { for (var i = 0; i < FR.length; i++) if (FR[i].id === id) return FR[i]; return null; }
@@ -16,7 +16,19 @@
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function cssUrl(u) { return String(u).replace(/["'()\s\\]/g, function (c) { return encodeURIComponent(c); }); }
-  function nameCls(n) { n = String(n || "").length; return n <= 14 ? "" : n <= 21 ? " m" : " s"; }
+  function nameCls(n) { n = String(n || "").length; return n <= 11 ? "" : n <= 15 ? " m" : n <= 22 ? " s" : " xs"; }
+
+  /* The name is cut into single letters so each one can shine and bob in turn (CSS .pfn .pl). */
+  var SEG = (window.Intl && Intl.Segmenter) ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+  function letters(str) { return SEG ? Array.from(SEG.segment(str), function (x) { return x.segment; }) : Array.from(str); }
+  function nameHtml(name) {
+    var n = String(name == null ? "" : name).replace(/\s+/g, " ").trim();
+    if (n.length > 36) n = n.slice(0, 35) + "\u2026";
+    var i = 0;
+    return n.split(" ").map(function (w) {
+      return '<span class="pw">' + letters(w).map(function (c) { return '<span class="pl" style="--i:' + (i++) + '">' + esc(c) + "</span>"; }).join("") + "</span>";
+    }).join(" ");
+  }
 
   /* Builds the whole row.
      o.photo = picture address (optional, it can be filled in later by the page)
@@ -33,7 +45,9 @@
       '<div class="pfr-fr">' +
       '<div class="av"' + ph + '></div>' +
       '<img class="pfr-img" src="' + cur.img + '" alt="" draggable="false" decoding="async">' +
-      '<div class="pfr-bar"><div class="pfn' + nameCls(o.name) + '">' + esc(o.name) + '</div></div>' +
+      '<div class="pfr-shine" aria-hidden="true"></div>' +
+      '<i class="pfr-sp" aria-hidden="true"></i><i class="pfr-sp" aria-hidden="true"></i><i class="pfr-sp" aria-hidden="true"></i><i class="pfr-sp" aria-hidden="true"></i>' +
+      '<div class="pfr-bar"><div class="pfn' + nameCls(o.name) + '" role="img" aria-label="' + esc(o.name) + '">' + nameHtml(o.name) + '</div></div>' +
       '</div>' +
       '<div class="pfr-foot"><div class="pfs">' + lines + '</div>' + (o.ring || "") + '</div>' +
       '</div>';

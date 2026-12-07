@@ -3,9 +3,12 @@
    The numbers per frame are measured from the frame pictures:
    --ar = picture width / height, --cx --cy --r = photo circle (share of width), --t* = name area (share of width/height). */
 .pfr{position:relative;width:100%;max-width:520px;margin:0 auto;container-type:inline-size;--k:1.07}
-.pfr[data-pf="blue"]{--ar:1.4484;--cx:.2772;--cy:.4401;--r:.111;--tl:.431;--tt:.3673;--tw:.444;--th:.1582;--nm:#10286e;--nsh:0 1px 0 rgba(255,255,255,.85)}
-.pfr[data-pf="red"]{--ar:2.5776;--cx:.2351;--cy:.6392;--r:.1035;--tl:.389;--tt:.5465;--tw:.47;--th:.2626;--nm:#ffe9ae;--nsh:0 1px 8px rgba(255,120,0,.65),0 1px 2px #000}
-.pfr-fr{position:relative;width:100%;aspect-ratio:var(--ar)}
+.pfr[data-pf="blue"]{--ar:1.4484;--cx:.2772;--cy:.4401;--r:.111;--tl:.431;--tt:.3673;--tw:.444;--th:.1582;--nm:#bfe3ff;--nsh:0 0 6px rgba(80,160,255,.8);--fw:.74;--nf:4.5;
+  --ng:linear-gradient(100deg,#7cc4ff 0%,#ffffff 22%,#ffe08a 38%,#ffffff 54%,#7cc4ff 70%,#bfe3ff 100%);--nglow:rgba(90,170,255,.85)}
+.pfr[data-pf="blue"]:not(.hasring){--fw:1;--nf:5.2}
+.pfr[data-pf="red"]{--ar:2.5776;--cx:.2351;--cy:.6392;--r:.1035;--tl:.389;--tt:.5465;--tw:.47;--th:.2626;--nm:#ffe9ae;--nsh:0 1px 8px rgba(255,120,0,.65),0 1px 2px #000;--fw:1;--nf:4.9;
+  --ng:linear-gradient(100deg,#ffb347 0%,#fff3c4 22%,#ffffff 38%,#fff3c4 54%,#ffb347 70%,#ffd27a 100%);--nglow:rgba(255,140,20,.85)}
+.pfr-fr{position:relative;width:calc(var(--fw,1)*100%);aspect-ratio:var(--ar)}
 
 /* photo sits under the frame; the frame's ring covers its edge */
 .pfr .pfr-fr .av{position:absolute;margin:0;flex:none;height:auto;aspect-ratio:1;border:0;box-shadow:none;border-radius:50%;
@@ -14,14 +17,46 @@
   top:calc((var(--cy) - var(--r)*var(--k)*var(--ar))*100%)}
 .pfr-img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;
   filter:drop-shadow(0 7px 12px rgba(0,0,0,.35))}
+.pfr[data-pf="blue"] .pfr-img{filter:drop-shadow(0 0 4px rgba(90,160,255,.75)) drop-shadow(0 0 12px rgba(40,100,255,.45)) drop-shadow(0 6px 8px rgba(0,0,0,.45));animation:pfglow 3.4s ease-in-out infinite}
+@keyframes pfglow{50%{filter:drop-shadow(0 0 6px rgba(130,200,255,.95)) drop-shadow(0 0 18px rgba(60,130,255,.65)) drop-shadow(0 6px 8px rgba(0,0,0,.45))}}
+
+/* shine: a bright streak that sweeps over the design only (the picture itself is the mask) */
+.pfr-shine{position:absolute;inset:0;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  background:linear-gradient(112deg,transparent 0%,transparent 40%,rgba(255,255,255,.12) 44%,rgba(255,255,255,.95) 50%,rgba(255,255,255,.12) 56%,transparent 60%,transparent 100%);
+  background-size:300% 100%;background-position:100% 0;animation:pfsweep 4.6s ease-in-out infinite}
+.pfr[data-pf="blue"] .pfr-shine{-webkit-mask-image:url(/img/frames/blue.webp?v=2);mask-image:url(/img/frames/blue.webp?v=2)}
+.pfr[data-pf="red"] .pfr-shine{-webkit-mask-image:url(/img/frames/red.webp);mask-image:url(/img/frames/red.webp);opacity:.6}
+@keyframes pfsweep{0%{background-position:100% 0}48%,100%{background-position:0 0}}
+
+/* little twinkles on the ornament tips */
+.pfr-sp{position:absolute;left:var(--x);top:var(--y);width:5.4cqw;height:5.4cqw;margin:-2.7cqw 0 0 -2.7cqw;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,#fff 0 11%,rgba(170,215,255,.85) 20%,transparent 46%),linear-gradient(#fff,#fff) center/5% 100% no-repeat,linear-gradient(#fff,#fff) center/100% 5% no-repeat;
+  filter:drop-shadow(0 0 3px #9fd0ff);transform:scale(.2);animation:pftw 3.8s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes pftw{0%,62%,100%{opacity:0;transform:scale(.2) rotate(0)}78%{opacity:1;transform:scale(1) rotate(45deg)}}
+.pfr[data-pf="blue"] .pfr-sp:nth-of-type(1){--x:28%;--y:5%;--d:0s}
+.pfr[data-pf="blue"] .pfr-sp:nth-of-type(2){--x:83%;--y:23%;--d:-1.3s}
+.pfr[data-pf="blue"] .pfr-sp:nth-of-type(3){--x:3%;--y:43%;--d:-2.4s}
+.pfr[data-pf="blue"] .pfr-sp:nth-of-type(4){--x:25%;--y:95%;--d:-.7s}
+.pfr[data-pf="red"] .pfr-sp:nth-of-type(1){--x:20%;--y:6%;--d:0s}
+.pfr[data-pf="red"] .pfr-sp:nth-of-type(2){--x:97%;--y:62%;--d:-1.5s}
+.pfr[data-pf="red"] .pfr-sp:nth-of-type(3){--x:73%;--y:52%;--d:-2.6s}
+.pfr[data-pf="red"] .pfr-sp:nth-of-type(4){--x:3%;--y:50%;--d:-.9s}
 
 /* name inside the bar */
 .pfr-bar{position:absolute;display:flex;align-items:center;min-width:0;
   left:calc(var(--tl)*100%);top:calc(var(--tt)*100%);width:calc(var(--tw)*100%);height:calc(var(--th)*100%)}
-.pfn{max-width:100%;font:800 4.9cqw/1.12 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--nm);text-shadow:var(--nsh);
-  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
-.pfn.m{font-size:3.9cqw}
-.pfn.s{font-size:3.3cqw}
+.pfn{max-width:100%;font:800 calc(var(--nf)*1cqw)/1.15 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--nm);text-shadow:var(--nsh);
+  letter-spacing:.01em;word-break:break-word;filter:drop-shadow(0 0 3px var(--nglow));animation:pfnglow 2.8s ease-in-out infinite}
+.pfn.m{font-size:calc(var(--nf)*.8cqw)}
+.pfn.s{font-size:calc(var(--nf)*.66cqw)}
+.pfn.xs{font-size:calc(var(--nf)*.56cqw)}
+/* every letter: a bright streak runs through it and it bobs, one after another, forever */
+.pfn .pw{display:inline-block;white-space:nowrap}
+.pfn .pl{display:inline-block;color:transparent;text-shadow:none;background:var(--ng);background-size:320% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:pfshim 2.8s linear infinite,pfbob 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*-.16s),calc(var(--i)*.11s - 4s)}
+@keyframes pfshim{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes pfbob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-.1em) scale(1.06)}}
+@keyframes pfnglow{50%{filter:drop-shadow(0 0 7px var(--nglow))}}
 
 /* ID lines (and the ring on the attendance page) */
 .pfr-foot{display:flex;align-items:center;justify-content:space-between;gap:2cqw;min-width:0}
@@ -32,7 +67,9 @@
 .pfs:empty{display:none}
 
 /* blue: the empty corner under the name bar holds the lines and the ring */
-.pfr[data-pf="blue"] .pfr-foot{position:absolute;left:44%;right:1%;top:67%;bottom:0}
+.pfr[data-pf="blue"] .pfr-foot{display:contents}
+.pfr[data-pf="blue"] .pfs{position:absolute;left:calc(var(--fw)*44%);bottom:1%;font-size:3.1cqw;max-width:calc(100% - var(--fw)*44%)}
+.pfr[data-pf="blue"]:not(.hasring) .pfs{font-size:2.9cqw}
 /* red: a slim row under the banner */
 .pfr[data-pf="red"] .pfr-foot{margin-top:0;padding:0 2cqw 0 4cqw}
 .pfr[data-pf="red"] .pfs{font-size:3.5cqw}
@@ -41,8 +78,8 @@
 .ax .pfr .axr{flex:none;width:auto;aspect-ratio:1;border-radius:50%;
   background:radial-gradient(circle,color-mix(in srgb,var(--card) 86%,transparent) 0 60%,transparent 62%);
   filter:drop-shadow(0 5px 9px rgba(0,0,0,.3))}
-.ax .pfr[data-pf="blue"] .axr{height:min(100%,19.5cqw)}
-.ax .pfr[data-pf="red"] .axr{height:23cqw}
+.ax .pfr[data-pf="blue"] .axr{position:absolute;right:0;top:15%;height:21cqw}
+.ax .pfr[data-pf="red"] .axr{height:19cqw}
 .ax .pfr .axr .rc b{font-size:6.6cqw}
 .ax .pfr .axr .rc span{font-size:2.7cqw}
 .ax .pfr .axr{animation:axpop .9s cubic-bezier(.3,1.5,.5,1) .3s backwards}
@@ -51,13 +88,13 @@
 body .card.pfcard{padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;
   -webkit-backdrop-filter:none;backdrop-filter:none}
 .card.pfcard::before,.card.pfcard::after{display:none}
-.ax .side .card.pfcard{margin-bottom:22px}
-.card.pfcard{margin-bottom:22px}
+.ax .side .card.pfcard{margin-bottom:12px}
+.card.pfcard{margin-bottom:12px}
 
 /* small answer to the person's tap: the row settles in */
 @keyframes pfpop{from{opacity:.2;transform:scale(.94)}}
 .pfr.pop{animation:pfpop .45s cubic-bezier(.3,1.4,.5,1)}
-@media (prefers-reduced-motion:reduce){.pfr.pop,.ax .pfr .axr{animation:none}}
+@media (prefers-reduced-motion:reduce){.pfr.pop,.ax .pfr .axr,.pfr-img,.pfr-shine,.pfr-sp,.pfn,.pfn .pl{animation:none!important}.pfr-sp{display:none}.pfn .pl{background:none;-webkit-text-fill-color:currentColor;color:var(--nm)}}
 
 /* ---- Profile tab: Choose Profile Frame ---- */
 .pfpick{margin-top:14px}
