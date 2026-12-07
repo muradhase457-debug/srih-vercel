@@ -403,12 +403,13 @@
     const tabs = d.tabs || [];
     if (!tabs.length) { $("out").innerHTML = '<div class="card"><p class="sub">No profile data found.</p></div>'; if (window.bgvMount) window.bgvMount($("out")); return; }
     const cur = tabs.find(t => t.key === profSub) || tabs[0];
-    $("out").innerHTML = `<div class="card rise"><div class="me"><div class="av"></div><div><div class="name">${esc(d.name || "Profile")}</div><div class="sub">${esc(d.staffId || "")}</div></div></div></div>
+    $("out").innerHTML = `${window.pfRow ? `<div class="card rise pfcard">${window.pfRow({ name: d.name || "Profile", lines: [["Staff ID", d.staffId || ""]] })}</div>` : `<div class="card rise"><div class="me"><div class="av"></div><div><div class="name">${esc(d.name || "Profile")}</div><div class="sub">${esc(d.staffId || "")}</div></div></div></div>`}
       <div class="card"><div class="pps" id="pps">${tabs.map(t => `<button class="pp${t === cur ? " on" : ""}" data-k="${esc(t.key)}">${PROF_ICON[t.key] || "📄"} ${esc(t.name)}</button>`).join("")}</div>
       <div id="pbody">${profBody(cur)}</div>
       <a class="ext" href="${HRIS_PROFILE}" target="_blank" rel="noopener">Edit profile on HRIS ↗</a></div>`;
     if (cred && cred.photo && IMG_OK.test(cred.photo)) document.querySelector("#out .av").style.background = "url(" + cred.photo + ") center/cover no-repeat, var(--hero) -94px -75px/244px no-repeat";
     if (window.tcMount) window.tcMount($("out"));   // "Customize Tab Color" card
+    if (window.pfMount) window.pfMount($("out"));   // "Choose Profile Frame" card
     if (window.bgvMount) window.bgvMount($("out"));   // "Choose Background" card at the very end of the Profile tab
     const onPill = document.querySelector("#pps .pp.on"); if (onPill) $("pps").scrollLeft = Math.max(0, onPill.offsetLeft - 24);
     document.querySelectorAll("#pps .pp").forEach(b => b.onclick = () => { profSub = b.dataset.k; renderProfile(d); });

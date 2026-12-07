@@ -1,0 +1,74 @@
+/* ===== Profile frame row (photo + name) =====
+   Everything scales with the row width (cqw), so it looks the same on a small phone and on desktop.
+   The numbers per frame are measured from the frame pictures:
+   --ar = picture width / height, --cx --cy --r = photo circle (share of width), --t* = name area (share of width/height). */
+.pfr{position:relative;width:100%;max-width:520px;margin:0 auto;container-type:inline-size;--k:1.07}
+.pfr[data-pf="blue"]{--ar:1.4484;--cx:.2772;--cy:.4401;--r:.111;--tl:.431;--tt:.3673;--tw:.444;--th:.1582;--nm:#10286e;--nsh:0 1px 0 rgba(255,255,255,.85)}
+.pfr[data-pf="red"]{--ar:2.5776;--cx:.2351;--cy:.6392;--r:.1035;--tl:.389;--tt:.5465;--tw:.47;--th:.2626;--nm:#ffe9ae;--nsh:0 1px 8px rgba(255,120,0,.65),0 1px 2px #000}
+.pfr-fr{position:relative;width:100%;aspect-ratio:var(--ar)}
+
+/* photo sits under the frame; the frame's ring covers its edge */
+.pfr .pfr-fr .av{position:absolute;margin:0;flex:none;height:auto;aspect-ratio:1;border:0;box-shadow:none;border-radius:50%;
+  width:calc(var(--r)*2*var(--k)*100%);
+  left:calc((var(--cx) - var(--r)*var(--k))*100%);
+  top:calc((var(--cy) - var(--r)*var(--k)*var(--ar))*100%)}
+.pfr-img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;
+  filter:drop-shadow(0 7px 12px rgba(0,0,0,.35))}
+
+/* name inside the bar */
+.pfr-bar{position:absolute;display:flex;align-items:center;min-width:0;
+  left:calc(var(--tl)*100%);top:calc(var(--tt)*100%);width:calc(var(--tw)*100%);height:calc(var(--th)*100%)}
+.pfn{max-width:100%;font:800 4.9cqw/1.12 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--nm);text-shadow:var(--nsh);
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.pfn.m{font-size:3.9cqw}
+.pfn.s{font-size:3.3cqw}
+
+/* ID lines (and the ring on the attendance page) */
+.pfr-foot{display:flex;align-items:center;justify-content:space-between;gap:2cqw;min-width:0}
+.pfs{flex:0 1 auto;min-width:0;display:flex;flex-direction:column;gap:.1em;font:800 2.9cqw/1.4 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);
+  padding:.5em .75em;border-radius:1.1em;background:color-mix(in srgb,var(--card) 84%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.pfs span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfs i{font-style:normal;font-weight:700;color:var(--muted)}
+.pfs:empty{display:none}
+
+/* blue: the empty corner under the name bar holds the lines and the ring */
+.pfr[data-pf="blue"] .pfr-foot{position:absolute;left:44%;right:1%;top:67%;bottom:0}
+/* red: a slim row under the banner */
+.pfr[data-pf="red"] .pfr-foot{margin-top:0;padding:0 2cqw 0 4cqw}
+.pfr[data-pf="red"] .pfs{font-size:3.5cqw}
+
+/* ring (attendance page) */
+.ax .pfr .axr{flex:none;width:auto;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--card) 86%,transparent) 0 60%,transparent 62%);
+  filter:drop-shadow(0 5px 9px rgba(0,0,0,.3))}
+.ax .pfr[data-pf="blue"] .axr{height:min(100%,19.5cqw)}
+.ax .pfr[data-pf="red"] .axr{height:23cqw}
+.ax .pfr .axr .rc b{font-size:6.6cqw}
+.ax .pfr .axr .rc span{font-size:2.7cqw}
+.ax .pfr .axr{animation:axpop .9s cubic-bezier(.3,1.5,.5,1) .3s backwards}
+
+/* the card around the row becomes invisible, the frame is the card */
+body .card.pfcard{padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.card.pfcard::before,.card.pfcard::after{display:none}
+.ax .side .card.pfcard{margin-bottom:22px}
+.card.pfcard{margin-bottom:22px}
+
+/* small answer to the person's tap: the row settles in */
+@keyframes pfpop{from{opacity:.2;transform:scale(.94)}}
+.pfr.pop{animation:pfpop .45s cubic-bezier(.3,1.4,.5,1)}
+@media (prefers-reduced-motion:reduce){.pfr.pop,.ax .pfr .axr{animation:none}}
+
+/* ---- Profile tab: Choose Profile Frame ---- */
+.pfpick{margin-top:14px}
+.pfg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.pft{position:relative;display:block;width:100%;margin:0;padding:8px 8px 10px;text-align:left;cursor:pointer;overflow:visible;border-radius:18px;border:1.5px solid var(--line);background:var(--in);color:var(--ink);font:inherit;text-shadow:none;box-shadow:none;letter-spacing:normal}
+.pft::after{display:none}
+.pft:active{transform:scale(.97)}
+.pft:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.pft.on{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 45%,transparent)}
+.pfpv{position:relative;display:grid;place-items:center;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#12333f,#0a2229)}
+.pfpv img{display:block;width:90%;height:auto;max-height:90%;object-fit:contain}
+.pfnm{display:block;margin-top:8px;font-weight:800;font-size:13.5px}
+.pft small{display:block;margin-top:1px;font:700 11.5px system-ui,sans-serif;color:var(--muted)}
+.pfck{position:absolute;right:7px;top:7px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 13px system-ui,sans-serif;color:#fff;background:var(--teal);border:2px solid var(--gold)}
