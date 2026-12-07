@@ -8,6 +8,9 @@
     },
     "api/hr360.js": {
       "maxDuration": 60
+    },
+    "api/wallpaper.js": {
+      "maxDuration": 15
     }
   },
   "headers": [
