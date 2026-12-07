@@ -17,4 +17,27 @@
   });
   ["touchstart", "pointerdown", "click"].forEach(function (e) { addEventListener(e, function () { scan(document); }, { passive: true, once: true }); });
   if (document.readyState !== "loading") scan(document); else document.addEventListener("DOMContentLoaded", function () { scan(document); });
+
+  /* ---- app-entry splash: the cube video plays only while the app opens.
+     Hide once the page is fully loaded (min 1s so it is actually seen); never get stuck. ---- */
+  var sp = document.getElementById("splash");
+  function hideSplash() {
+    if (!sp || sp.classList.contains("done")) return;
+    sp.classList.add("done");
+    var v = sp.querySelector("video"); if (v) v.pause();
+    setTimeout(function () { if (sp && sp.parentNode) sp.parentNode.removeChild(sp); sp = null; }, 700);
+  }
+  if (sp) {
+    if (still) { hideSplash(); }
+    else {
+      var t0 = Date.now();
+      var onLoad = function () {
+        var wait = Math.max(0, 1000 - (Date.now() - t0));
+        setTimeout(hideSplash, wait);
+      };
+      if (document.readyState === "complete") onLoad();
+      else window.addEventListener("load", onLoad);
+      setTimeout(hideSplash, 7000);
+    }
+  }
 })();

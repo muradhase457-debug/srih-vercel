@@ -1,4 +1,4 @@
-/* ===== Loader: the glass-cube video + caption. ===== */
+/* ===== Loaders: seven hand-drawn animated designs, picked per tab. Pure CSS/SVG, theme aware. ===== */
 .ldr-card{max-width:560px;margin-left:auto;margin-right:auto}
 .ldr{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 8px 6px}
 .ldr .lo{position:relative;width:132px;height:112px;display:grid;place-items:center}
@@ -11,13 +11,86 @@
 @keyframes ldb{0%,70%,100%{transform:translateY(0);opacity:.45}35%{transform:translateY(-5px);opacity:1}}
 .ldr .cyc{margin-top:10px;padding:5px 13px;border-radius:99px;font-size:11.5px;font-weight:800;color:var(--ink);border:1.5px solid color-mix(in srgb,var(--gold) 60%,transparent);background:color-mix(in srgb,var(--gold) 12%,transparent)}
 
-.ldr .lo{position:relative;width:150px;height:150px;display:block}
-.lo-cube{border-radius:26px;overflow:hidden;background:#0a2a5e;box-shadow:0 0 0 2px var(--gold),0 14px 26px -8px var(--sh),0 0 26px rgba(70,140,255,.35)}
-.lo-cube video{display:block;width:100%;height:100%;object-fit:cover}
+/* 1. Vial: liquid rises and changes colour like the status colours */
+.lo-vial .glass{position:relative;width:54px;height:92px;border:3px solid var(--gold);border-top-width:4px;border-radius:9px 9px 28px 28px;overflow:hidden;background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 40%,rgba(255,255,255,.16));box-shadow:0 10px 18px -8px var(--sh),inset 0 0 10px rgba(255,255,255,.18)}
+.lo-vial .liq{position:absolute;left:0;right:0;bottom:0;height:20%;color:var(--green);background:linear-gradient(180deg,currentColor,color-mix(in srgb,currentColor 65%,#000));animation:lvh 3.2s ease-in-out infinite,lvc 6.4s linear infinite}
+.lo-vial .liq s{position:absolute;left:0;bottom:calc(100% - 1px);width:200%;height:9px;background:currentColor;-webkit-mask:var(--ldw) 0 100%/12.5% 9px repeat-x;mask:var(--ldw) 0 100%/12.5% 9px repeat-x;animation:lvw 1.3s linear infinite}
+.lo-vial .glass i{position:absolute;bottom:6px;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.75);animation:lvb 2.2s ease-in infinite}
+.lo-vial .glass i:nth-of-type(1){left:12px}.lo-vial .glass i:nth-of-type(2){left:28px;animation-delay:.7s;width:4px;height:4px}.lo-vial .glass i:nth-of-type(3){left:21px;animation-delay:1.4s;width:5px;height:5px}
+@keyframes lvh{0%,100%{height:18%}50%{height:84%}}
+@keyframes lvw{to{transform:translateX(-50%)}}
+@keyframes lvb{0%{translate:0 0;opacity:0}20%{opacity:1}100%{translate:0 -70px;opacity:0}}
+@keyframes lvc{0%,100%{color:var(--green)}25%{color:var(--amber)}50%{color:var(--blue)}75%{color:var(--teal)}}
+
+/* 2. Page flip: the cycle days turn like a desk calendar */
+.lo-flip{perspective:520px}
+.lo-flip .cal{position:relative;width:88px;height:96px;border-radius:14px;background:var(--in);border:2px solid var(--gold);box-shadow:0 12px 20px -8px var(--sh);overflow:hidden}
+.lo-flip .cal::before{content:"26 → 25";position:absolute;left:0;right:0;top:0;height:24px;display:grid;place-items:center;font:800 11.5px system-ui,sans-serif;color:var(--pt);background:var(--teal);z-index:20}
+.lo-flip .pg{position:absolute;left:0;right:0;top:24px;bottom:0;display:grid;place-items:center;font:800 44px/1 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 16%,var(--card)),var(--card));transform-origin:50% 0;backface-visibility:hidden;animation:2.5s ease-in-out infinite both}
+.lo-flip .pg::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+.lo-flip .pg:nth-child(1){position:absolute;z-index:1;animation:none}
+.lo-flip .pg:nth-child(2){z-index:6}.lo-flip .pg:nth-child(3){z-index:5}.lo-flip .pg:nth-child(4){z-index:4}.lo-flip .pg:nth-child(5){z-index:3}.lo-flip .pg:nth-child(6){z-index:2}
+@keyframes lfp0{0%,0%{transform:rotateX(0);opacity:1}12%{transform:rotateX(-98deg);opacity:1}13%,97%{transform:rotateX(-98deg);opacity:0}98%{transform:rotateX(0);opacity:0}100%{transform:rotateX(0);opacity:1}}
+.lo-flip .pg:nth-child(2){animation-name:lfp0}
+@keyframes lfp1{0%,18%{transform:rotateX(0);opacity:1}30%{transform:rotateX(-98deg);opacity:1}31%,97%{transform:rotateX(-98deg);opacity:0}98%{transform:rotateX(0);opacity:0}100%{transform:rotateX(0);opacity:1}}
+.lo-flip .pg:nth-child(3){animation-name:lfp1}
+@keyframes lfp2{0%,36%{transform:rotateX(0);opacity:1}48%{transform:rotateX(-98deg);opacity:1}49%,97%{transform:rotateX(-98deg);opacity:0}98%{transform:rotateX(0);opacity:0}100%{transform:rotateX(0);opacity:1}}
+.lo-flip .pg:nth-child(4){animation-name:lfp2}
+@keyframes lfp3{0%,54%{transform:rotateX(0);opacity:1}66%{transform:rotateX(-98deg);opacity:1}67%,97%{transform:rotateX(-98deg);opacity:0}98%{transform:rotateX(0);opacity:0}100%{transform:rotateX(0);opacity:1}}
+.lo-flip .pg:nth-child(5){animation-name:lfp3}
+@keyframes lfp4{0%,72%{transform:rotateX(0);opacity:1}84%{transform:rotateX(-98deg);opacity:1}85%,97%{transform:rotateX(-98deg);opacity:0}98%{transform:rotateX(0);opacity:0}100%{transform:rotateX(0);opacity:1}}
+.lo-flip .pg:nth-child(6){animation-name:lfp4}
+
+/* 3. Scanner: a laser lights up a fingerprint one ridge at a time */
+.lo-scan{width:96px}
+.lo-scan svg{width:96px;height:104px;overflow:visible}
+.lo-scan .base path{stroke:var(--mut);opacity:.35}
+.lo-scan .lit path{stroke:var(--teal)}
+.lo-scan svg path{fill:none;stroke-width:3.2;stroke-linecap:round}
+.lo-scan .lit{animation:lsc 2.4s ease-in-out infinite}
+.lo-scan .beam{position:absolute;left:-6px;right:-6px;top:0;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);box-shadow:0 0 14px 3px var(--gold);animation:lsb 2.4s ease-in-out infinite}
+@keyframes lsc{0%{clip-path:inset(0 0 100% 0)}50%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(100% 0 0 0)}}
+@keyframes lsb{0%{top:0;opacity:0}8%{opacity:1}50%{top:calc(100% - 3px)}92%{opacity:1}100%{top:0;opacity:0}}
+
+/* 4. Barcode: bars breathe while a red laser sweeps across */
+.lo-bars .code{display:flex;align-items:center;gap:3px;height:64px}
+.lo-bars .code i{display:block;width:calc(var(--w)*1px);height:100%;border-radius:1px;background:var(--ink);transform-origin:50% 50%;animation:lbp 1.5s ease-in-out infinite;animation-delay:calc(var(--i)*.06s)}
+.lo-bars .laser{position:absolute;top:50%;left:0;width:2.5px;height:84px;margin-top:-42px;border-radius:3px;background:var(--red);box-shadow:0 0 12px 3px var(--red);animation:lbl 1.9s ease-in-out infinite alternate}
+@keyframes lbp{0%,100%{transform:scaleY(.5);opacity:.4}50%{transform:scaleY(1);opacity:1}}
+@keyframes lbl{from{left:2px}to{left:calc(100% - 4px)}}
+
+/* 5. Gears: two meshing gears from the login machine */
+.lo-gear svg{width:132px;height:100px;overflow:visible}
+.lo-gear path{fill-rule:evenodd;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.lo-gear .ga{fill:color-mix(in srgb,var(--gold) 55%,transparent);transform-origin:0 0;animation:lga 4s linear infinite}
+.lo-gear .gb{fill:color-mix(in srgb,var(--teal) 55%,transparent);transform-origin:0 0;animation:lgb 3.2s linear infinite}
+@keyframes lga{to{rotate:360deg}}
+@keyframes lgb{to{rotate:-360deg}}
+
+/* 6. Orbit: three dots circle a glowing core */
+.lo-orbit{width:112px;height:112px}
+.lo-orbit .core{position:absolute;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d1,var(--gold) 55%,color-mix(in srgb,var(--gold) 60%,#000));box-shadow:0 0 20px 4px color-mix(in srgb,var(--gold) 60%,transparent);animation:lop 1.6s ease-in-out infinite alternate}
+.lo-orbit .rg2{position:absolute;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--mut) 45%,transparent);animation:lga var(--t) linear infinite}
+.lo-orbit .rg2 b{position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--c);box-shadow:0 0 12px 2px var(--c)}
+.lo-orbit .r1{inset:22px;--t:2.2s;--c:var(--teal)}.lo-orbit .r2{inset:8px;--t:3.4s;--c:var(--blue);animation-direction:reverse}.lo-orbit .r3{inset:-6px;--t:5s;--c:var(--amber)}
+@keyframes lop{from{scale:.82}to{scale:1.12}}
+
+/* 7. Punch clock: the ring draws itself while the hands sweep */
+.lo-clock svg{width:104px;height:104px;overflow:visible}
+.lo-clock .trk{fill:none;stroke:var(--line);stroke-width:5}
+.lo-clock .arc{fill:none;stroke:var(--gold);stroke-width:5;stroke-linecap:round;stroke-dasharray:264;transform:rotate(-90deg);transform-origin:50px 50px;animation:lcd 3s ease-in-out infinite}
+.lo-clock .tk{stroke:var(--mut);stroke-width:2;stroke-linecap:round;opacity:.7}
+.lo-clock .h1,.lo-clock .h2{stroke-linecap:round;transform-origin:50px 50px}
+.lo-clock .h1{stroke:var(--ink);stroke-width:3.4;animation:lga 3s linear infinite}
+.lo-clock .h2{stroke:var(--teal);stroke-width:3.4;animation:lga 18s linear infinite}
+.lo-clock .pin{fill:var(--gold)}
+@keyframes lcd{0%{stroke-dashoffset:264}60%{stroke-dashoffset:0}100%{stroke-dashoffset:-264}}
+
 /* Ghost calendar shown under the attendance loader */
 .ldr .ghost{align-self:stretch;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:18px;-webkit-mask:linear-gradient(180deg,#000 30%,transparent);mask:linear-gradient(180deg,#000 30%,transparent)}
 .ldr .ghost i{display:block;aspect-ratio:5/7;border-radius:14px;border:1.5px dashed var(--line);background:linear-gradient(180deg,transparent 55%,color-mix(in srgb,var(--c,var(--teal)) 26%,transparent)),rgba(127,150,160,.1);animation:lgh 1.9s ease-in-out infinite;animation-delay:calc(var(--i)*.07s)}
 @keyframes lgh{0%,100%{opacity:.35;transform:scale(.94)}45%{opacity:1;transform:scale(1)}}
 .ldr .ghost i:nth-child(5n+1){--c:var(--green)}.ldr .ghost i:nth-child(5n+2){--c:var(--amber)}.ldr .ghost i:nth-child(5n+3){--c:var(--blue)}.ldr .ghost i:nth-child(5n+4){--c:var(--teal)}.ldr .ghost i:nth-child(5n){--c:var(--red)}
 @media (max-width:360px){.ldr .ghost{gap:4px}}
-@media (prefers-reduced-motion:reduce){.ldr .ghost i{opacity:.7}}
+@media (prefers-reduced-motion:reduce){.lo-vial .liq{height:60%}.lo-scan .lit{clip-path:none}.ldr .ghost i{opacity:.7}}
+:root{--ldw:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 8' preserveAspectRatio='none'%3E%3Cpath d='M0 8V4Q5 0 10 4T20 4V8Z'/%3E%3C/svg%3E")}
