@@ -1,69 +1,69 @@
-/* Tab designs + "Customize Tab Color" (Profile tab).
-   2 designs (from the two pictures): "clay" (white clay block) and "glass" (clear glass block + paper plane).
-   Each tab can use either one. The choice is saved on this device (localStorage). */
+/* Tab designs + "Customize Tab Design" (Profile tab).
+   3 categories (from the reference pictures), 8 ornate frames each.
+   Pick one category -> every tab changes at once (tab 1..9 get frame 1..8, then 1 again).
+   Optionally pick ONE frame to use on all tabs. The choice is saved on this device (localStorage). */
 (function () {
   "use strict";
-  var KEY = "srih_tabdesign";
-  var DESIGNS = [
-    { id: "clay",  name: "Clay 3D" },
-    { id: "glass", name: "Glass 3D" }
+  var KEY = "srih_tabdesign2", BASE = "/img/tabs/";
+  var CATS = [
+    { id: "royal",  name: "Royal Galaxy",   note: "Gold frames with a galaxy inside",         ar: [3.797, 4.196, 4.255, 4.348, 4.478, 4.444, 4.167, 4.196] },
+    { id: "gems",   name: "Gem Collection", note: "Sun, nebula, pearl, ruby, jade, silver, panther, opal", ar: [2.913, 3.947, 3.571, 4.11, 4.11, 3.614, 4.196, 3.727] },
+    { id: "meadow", name: "Meadow Glass",   note: "Grass and flower frames with clear glass",  ar: [3.125, 3.947, 4.11, 4.225, 4.082, 4.11, 4.167, 3.409] }
   ];
-  var TABN = [["attendance", "Attendance"], ["balance", "Leave"], ["payslip", "Salary"], ["purchase", "Canteen"], ["trend", "Trend"], ["limit", "Limit"], ["iom", "IOM"], ["profile", "Profile"], ["card", "Card"]];
-  var DEF = { attendance: "clay", balance: "glass", payslip: "clay", purchase: "glass", trend: "clay", limit: "glass", iom: "clay", profile: "glass", card: "clay" };
-  var valid = function (v) { for (var i = 0; i < DESIGNS.length; i++) if (DESIGNS[i].id === v) return true; return false; };
-  var map = (function () {
-    var m = {}, k; for (k in DEF) m[k] = DEF[k];
-    try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); for (k in s) if (k in DEF && valid(s[k])) m[k] = s[k]; } catch (e) {}
-    return m;
-  })();
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(map)); } catch (e) {} }
+  var TABN = ["attendance", "balance", "payslip", "purchase", "trend", "limit", "iom", "profile", "card"];
+  var cat = CATS[0].id, frame = "mix";   // frame: "mix" or 0..7
+  var find = function (id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i]; return null; };
+  try {
+    var s = JSON.parse(localStorage.getItem(KEY) || "{}");
+    if (find(s.cat)) cat = s.cat;
+    if (s.frame === "mix" || (s.frame >= 0 && s.frame <= 7 && s.frame === (s.frame | 0))) frame = s.frame;
+  } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ cat: cat, frame: frame })); } catch (e) {} }
+  var src = function (c, i) { return BASE + c + "-" + (i + 1) + ".webp"; };
 
-  /* the white paper plane on the glass block */
-  var PLANE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polygon points="1.5,12.5 23,2.5 10,15" fill="#f6fafa"/><polygon points="10,15 23,2.5 11.5,22.5" fill="#cddbdb"/><polygon points="10,15 11.5,22.5 8.2,17.8" fill="#a9dbe5"/><polygon points="10,15 23,2.5 12.5,13.6" fill="#e3eeee"/></svg>';
-
-  function decorate(b, id) {
-    if (!valid(id)) id = "clay";
+  function decorate(b, idx) {
+    var c = find(cat), i = frame === "mix" ? idx % 8 : frame;
     var tx = b.querySelector(".ttx");
-    if (!tx) { tx = document.createElement("span"); tx.className = "ttx"; tx.textContent = b.textContent.replace(/^[^\w]+/, "").trim(); b.textContent = ""; b.appendChild(tx); }
-    Array.prototype.forEach.call(b.querySelectorAll(".tbg,.tsh,.tic"), function (n) { n.remove(); });
-    b.dataset.d = id;
-    b.insertAdjacentHTML("afterbegin", '<i class="tbg"></i><i class="tsh"></i>' + (id === "glass" ? '<span class="tic">' + PLANE + "</span>" : ""));
-    var ic = b.querySelector(".tic"); if (ic) b.insertBefore(ic, tx);
+    var label = tx ? tx.textContent : b.textContent.trim();
+    b.dataset.d = c.id;
+    b.style.setProperty("--img", "url(" + src(c.id, i) + ")");
+    b.style.setProperty("--ar", c.ar[i]);
+    b.innerHTML = '<i class="tbg"></i><i class="tsh"></i><span class="ttx"></span>';
+    b.querySelector(".ttx").textContent = label;
   }
   function tabBtn(t) { return document.querySelector('#tabs .tab[data-t="' + t + '"]'); }
-  function applyAll() { TABN.forEach(function (x) { var b = tabBtn(x[0]); if (b) decorate(b, map[x[0]]); }); }
-  applyAll();
+  function applyAll() { TABN.forEach(function (t, n) { var b = tabBtn(t); if (b) decorate(b, n); }); }
+  function preload() { var c = find(cat); for (var i = 0; i < 8; i++) { var im = new Image(); im.src = src(c.id, i); } }
+  preload(); applyAll();
 
-  /* ---------- Profile -> Customize Tab Color ---------- */
+  /* ---------- Profile -> Customize Tab Design ---------- */
   window.tcMount = function (host) {
     if (!host) return;
     var old = host.querySelector("#tcPick"); if (old) old.remove();
     var card = document.createElement("div"); card.className = "card tcpick"; card.id = "tcPick";
-    var prev = function (id, label) { return '<button type="button" class="tb tbm" data-p="' + id + '" aria-label="' + label + '"><span class="ttx">' + label + "</span></button>"; };
-    card.innerHTML = '<div class="name">🎨 Customize Tab Color</div><div class="sub">Choose a design for every tab. Tap a design to use it. It is saved on this phone.</div>' +
-      '<h4>All tabs at once</h4><div class="tcs tcall" role="group" aria-label="Apply one design to all tabs">' + DESIGNS.map(function (x) { return prev(x.id, x.name); }).join("") + "</div>" +
-      '<h4>Each tab on its own</h4>' + TABN.map(function (x) {
-        return '<div class="tcrow" data-t="' + x[0] + '"><div class="tcl">' + x[1] + '</div><div class="tcs" role="radiogroup" aria-label="' + x[1] + ' tab design">' +
-          DESIGNS.map(function (d) { return prev(d.id, x[1]); }).join("") + "</div></div>";
-      }).join("") + '<button type="button" class="link tcreset">↺ Reset to default designs</button>';
+    var strip = function (c) { var h = ""; for (var i = 0; i < 8; i++) h += '<img alt="" loading="lazy" src="' + src(c.id, i) + '">'; return h; };
+    card.innerHTML = '<div class="name">🎨 Customize Tab Design</div><div class="sub">Choose a category. All tabs change at once. It is saved on this phone.</div>' +
+      "<h4>Category</h4><div class=\"tccats\" role=\"radiogroup\" aria-label=\"Tab design category\">" + CATS.map(function (c) {
+        return '<button type="button" class="tccat" data-c="' + c.id + '" role="radio"><b>' + c.name + "</b><small>" + c.note + '</small><div class="tcstrip">' + strip(c) + '</div><span class="tcmark" aria-hidden="true">✓</span></button>';
+      }).join("") + "</div>" +
+      '<h4>Frame style</h4><div class="tcfr" id="tcFr" role="radiogroup" aria-label="Frame style"></div>' +
+      '<button type="button" class="link tcreset">↺ Reset to default design</button>';
     host.appendChild(card);
+    var fr = card.querySelector("#tcFr");
     var mark = function () {
-      card.querySelectorAll(".tcrow").forEach(function (r) {
-        r.querySelectorAll(".tb").forEach(function (b) {
-          var on = b.dataset.p === map[r.dataset.t];
-          b.classList.toggle("sel", on); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", on);
-          var ck = b.querySelector(".tck"); if (on && !ck) b.insertAdjacentHTML("beforeend", '<b class="tck" aria-hidden="true">✓</b>'); if (!on && ck) ck.remove();
-        });
+      card.querySelectorAll(".tccat").forEach(function (b) { var on = b.dataset.c === cat; b.classList.toggle("sel", on); b.setAttribute("aria-checked", on); });
+      var c = find(cat), h = '<button type="button" data-f="mix" role="radio">Mixed</button>';
+      for (var i = 0; i < 8; i++) h += '<button type="button" data-f="' + i + '" role="radio" aria-label="Frame ' + (i + 1) + '"><img alt="" src="' + src(c.id, i) + '"></button>';
+      fr.innerHTML = h;
+      fr.querySelectorAll("button").forEach(function (b) {
+        var on = String(frame) === b.dataset.f; b.classList.toggle("sel", on); b.setAttribute("aria-checked", on);
+        b.onclick = function () { frame = b.dataset.f === "mix" ? "mix" : +b.dataset.f; save(); applyAll(); mark(); };
       });
     };
-    card.querySelectorAll(".tb").forEach(function (b) { decorate(b, b.dataset.p); });
+    card.querySelectorAll(".tccat").forEach(function (b) {
+      b.onclick = function () { cat = b.dataset.c; save(); preload(); applyAll(); mark(); };
+    });
+    card.querySelector(".tcreset").onclick = function () { cat = CATS[0].id; frame = "mix"; save(); preload(); applyAll(); mark(); };
     mark();
-    card.querySelectorAll(".tcrow .tb").forEach(function (b) {
-      b.onclick = function () { var t = b.closest(".tcrow").dataset.t; map[t] = b.dataset.p; save(); var tb = tabBtn(t); if (tb) decorate(tb, map[t]); mark(); };
-    });
-    card.querySelectorAll(".tcall .tb").forEach(function (b) {
-      b.onclick = function () { TABN.forEach(function (x) { map[x[0]] = b.dataset.p; }); save(); applyAll(); mark(); };
-    });
-    card.querySelector(".tcreset").onclick = function () { for (var k in DEF) map[k] = DEF[k]; save(); applyAll(); mark(); };
   };
 })();

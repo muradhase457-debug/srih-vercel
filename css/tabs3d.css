@@ -1,79 +1,72 @@
-/* ===== 3D tab designs (taken from the two pictures) =====
-   clay  = soft white clay block, thick side edge, red + cyan light, extruded dark label (TikTok-style picture)
-   glass = clear glass block with a bright double rim, teal disc + white paper plane, extruded white label
-   Every tab can use either design: Profile -> Customize Tab Color. */
+/* ===== Ornate frame tabs =====
+   Three categories (taken from the reference pictures), 8 frames each:
+     royal  = gold frames with galaxy glass inside   (img/tabs/royal-1..8.webp)
+     gems   = sun / galaxy / pearl / ruby / jade / silver / panther / opal  (img/tabs/gems-1..8.webp)
+     meadow = grass + flower frames with clear glass (img/tabs/meadow-1..8.webp)
+   Choosing a category in Profile -> Customize Tab Design changes ALL tabs at once. */
 
-.tabs{gap:22px;align-items:center;padding:26px 18px 42px;margin:-18px -12px -26px}
+.tabs{gap:10px;align-items:center;padding:22px 16px 38px;margin:-14px -10px -22px}
 .tabwrap .tarr{top:50%;margin-top:-17px}
 
-.tb{--h:54px;--ry:-9deg;--rx:3deg;--ty:0px;--sc:1;
-  position:relative;isolation:isolate;flex:none;box-sizing:border-box;width:auto;height:var(--h);margin:0;padding:0 26px;
-  display:inline-flex;align-items:center;justify-content:center;gap:10px;
-  border:0;border-radius:19px;background:none;box-shadow:none;overflow:visible;cursor:pointer;
-  font:800 17px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.3px;white-space:nowrap;
+.tb{--w:216px;--ar:4;--lift:0px;--sc:1;--tc:#3a2a18;--tg:rgba(255,255,255,.75);
+  position:relative;isolation:isolate;flex:none;box-sizing:border-box;width:var(--w);aspect-ratio:var(--ar);height:auto;margin:0;padding:0;
+  display:flex;align-items:center;justify-content:center;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;cursor:pointer;
+  font:800 calc(var(--w)*.066)/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.3px;white-space:nowrap;color:var(--tc);
   -webkit-tap-highlight-color:transparent;
-  transform:perspective(560px) rotateY(var(--ry)) rotateX(var(--rx)) translateY(var(--ty)) scale(var(--sc));
-  transition:transform .55s cubic-bezier(.3,1.5,.5,1),filter .4s}
+  transform:translateY(var(--lift)) scale(var(--sc));
+  transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
 .tb::before,.tb::after{content:none;display:none}
-.tb.on,.tb.sel{--ry:-4deg;--rx:2deg;--ty:-6px;--sc:1.08}
-@media (hover:hover){.tb:hover{--ry:0deg;--rx:0deg;--ty:-4px;--sc:1.05}.tb.on:hover{--sc:1.09}}
-.tb:active{--ty:2px;--sc:.95;box-shadow:none;transform:perspective(560px) rotateY(var(--ry)) rotateX(var(--rx)) translateY(var(--ty)) scale(var(--sc))}
-.tb:focus-visible{outline:3px solid #19b5bd;outline-offset:6px}
-.tb.on{animation:tbpop .65s cubic-bezier(.3,1.5,.5,1)}
-@keyframes tbpop{from{transform:perspective(560px) rotateY(-30deg) rotateX(9deg) translateY(-12px) scale(.9)}}
 
-.tb>.tbg,.tb>.tsh{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
-.tb>.tbg{z-index:-2}
-.tb>.tsh{z-index:-1;overflow:hidden}
-.tb .ttx{position:relative;z-index:2}
-.tb .tic{position:relative;z-index:2;flex:none}
+/* the picture of the frame (colours stay exactly as in the reference) */
+.tb>.tbg,.tb>.tsh{position:absolute;inset:0;pointer-events:none}
+.tb>.tbg{z-index:-2;background:var(--img) center/100% 100% no-repeat;
+  filter:drop-shadow(0 7px 7px rgba(0,0,0,.5)) saturate(.93) brightness(.93);transition:filter .4s}
+/* moving shine, clipped to the frame's own shape */
+.tb>.tsh{z-index:-1;opacity:0;transition:opacity .3s;
+  -webkit-mask:var(--img) center/100% 100% no-repeat;mask:var(--img) center/100% 100% no-repeat;
+  background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.85) 50%,transparent 62%) 160% 0/260% 100% no-repeat}
+.tb .ttx{position:relative;z-index:2;text-shadow:0 1px 0 var(--tg),0 0 8px var(--tg);pointer-events:none}
 
-/* moving shine (active / hover) */
-.tb .tsh::before{content:"";position:absolute;top:-90%;bottom:-90%;left:0;width:26%;rotate:-63deg;translate:-200% 0;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.75) 50%,transparent);filter:blur(1px)}
-.tb.on .tsh::before,.tb.sel .tsh::before{animation:tbsw 3.8s ease-in-out infinite}
-@keyframes tbsw{0%,20%{translate:-200% 0}80%,100%{translate:620% 0}}
-@media (hover:hover){.tb:not(.on):hover .tsh::before{animation:tbsw 2.4s ease-in-out infinite}}
+.tb.on,.tb.sel{--lift:-4px;--sc:1.07}
+.tb.on>.tbg,.tb.sel>.tbg{filter:drop-shadow(0 9px 8px rgba(0,0,0,.55)) drop-shadow(0 0 10px var(--glow,rgba(255,214,120,.55))) saturate(1.08) brightness(1.04)}
+.tb.on>.tsh,.tb.sel>.tsh{opacity:1;animation:tbsw 3.6s ease-in-out infinite}
+@keyframes tbsw{0%,22%{background-position:160% 0}78%,100%{background-position:-60% 0}}
+@media (hover:hover){
+  .tb:hover{--lift:-3px;--sc:1.04}
+  .tb.on:hover{--sc:1.08}
+  .tb:not(.on):hover>.tsh{opacity:1;animation:tbsw 2.4s ease-in-out infinite}
+  .tb:hover>.tbg{filter:drop-shadow(0 8px 8px rgba(0,0,0,.5)) saturate(1.05) brightness(1.02)}
+}
+.tb:active{--lift:1px;--sc:.95}
+.tb:focus-visible{outline:3px solid #ffd479;outline-offset:4px;border-radius:14px}
+.tb.on{animation:tbpop .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes tbpop{from{transform:translateY(-10px) scale(.88)}}
 
-/* ============ 1. CLAY (white clay block, red + cyan lights, extruded dark label) ============ */
-.tb[data-d=clay]{color:#25282c;
-  text-shadow:-1px -1px 0 #1fd0da,1px 1px 0 #ff2352,2px 2px 0 #c60f38,3px 4px 5px rgba(0,0,0,.32)}
-.tb[data-d=clay] .tbg{
-  background:radial-gradient(120% 90% at 20% 0%,rgba(255,255,255,.98),transparent 58%),linear-gradient(165deg,#f4f1f1 0%,#dcd8d9 46%,#b9b4b6 100%);
-  box-shadow:
-    inset 7px 0 9px -5px rgba(255,88,106,.6),inset -8px 0 10px -5px rgba(30,205,214,.7),
-    inset 0 4px 6px rgba(255,255,255,.96),inset 0 -8px 11px rgba(72,62,64,.3),
-    1px 1px 0 #b9bfc1,2px 2px 0 #adb5b8,3px 3px 0 #a0abaf,4px 4px 0 #8da6ab,5px 5px 0 #78a9b0,6px 6px 0 #5fb1b9,
-    -10px 5px 22px -6px rgba(255,40,72,.6),13px 8px 24px -6px rgba(25,215,226,.55),9px 22px 22px -8px rgba(0,0,0,.5)}
-.tb[data-d=clay] .tsh::before{background:linear-gradient(90deg,transparent,rgba(255,255,255,.95) 50%,transparent)}
-
-/* ============ 2. GLASS (clear glass block, bright rim, teal disc + paper plane) ============ */
-.tb[data-d=glass]{color:#fff;padding:0 26px 0 14px;
-  text-shadow:1px 1px 0 #e1f2f6,2px 2px 0 #bcdce7,3px 3px 0 #92c3d9,4px 4px 0 #5f9fc3,5px 9px 10px rgba(0,22,88,.65)}
-.tb[data-d=glass] .tbg{
-  background:linear-gradient(160deg,rgba(110,185,255,.34),rgba(10,80,200,.52) 65%,rgba(4,52,152,.6));
-  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
-  box-shadow:
-    inset 0 0 0 3px rgba(224,246,255,.96),inset 0 0 0 5px rgba(112,186,232,.9),inset 0 0 0 7px rgba(255,255,255,.3),inset 0 0 16px 4px rgba(255,255,255,.3),
-    0 0 0 2px rgba(255,255,255,.24),3px 3px 0 1px rgba(150,214,246,.65),6px 6px 0 1px rgba(64,146,214,.55),
-    0 20px 16px -8px rgba(0,24,96,.65)}
-.tb[data-d=glass] .tbg::before{content:"";position:absolute;left:16px;right:20px;top:4px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#fff 18%,#fff 78%,transparent);opacity:.95}
-.tb[data-d=glass] .tbg::after{content:"";position:absolute;left:4.5px;top:16px;bottom:18px;width:2.5px;border-radius:3px;background:linear-gradient(180deg,transparent,#fff 30%,#dff4ff 70%,transparent);opacity:.9}
-.tb[data-d=glass] .tic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
-  background:radial-gradient(circle at 36% 28%,#4fd2e8,#0b8cc0 58%,#064f8e);box-shadow:inset 0 -4px 6px rgba(0,40,110,.5),inset 0 2px 3px rgba(255,255,255,.35),0 4px 7px rgba(0,28,90,.45)}
-.tb[data-d=glass] .tic svg{display:block;width:30px;height:30px;margin:-2px -6px 0 0;overflow:visible;filter:drop-shadow(1px 3px 1.5px rgba(0,26,88,.6))}
-.tb[data-d=glass] .tsh::before{background:linear-gradient(90deg,transparent,rgba(255,255,255,.8) 50%,transparent)}
+/* text colour follows what is inside the frame */
+.tb[data-d=royal]{--tc:#fff3cf;--tg:rgba(10,6,40,.9);--glow:rgba(255,205,96,.6)}
+.tb[data-d=gems]{--tc:#3b2a16;--tg:rgba(255,255,255,.85);--glow:rgba(255,226,150,.6)}
+.tb[data-d=meadow]{--tc:#2e3d12;--tg:rgba(255,255,255,.9);--glow:rgba(150,230,90,.55)}
+.tb[data-d=royal] .ttx{text-shadow:0 1px 2px rgba(0,0,30,.95),0 0 8px rgba(255,200,90,.55)}
 
 @media (prefers-reduced-motion:reduce){.tb,.tb *{animation:none!important;transition:none!important}}
 
-/* ===== Profile -> Customize Tab Color ===== */
-.tcpick h4{margin:18px 0 0}
-.tcpick .tcs{display:flex;flex-wrap:wrap;align-items:center;gap:26px 24px;padding:24px 6px 34px}
-.tcrow{margin-top:2px}
-.tcl{margin:8px 2px -8px;font-size:13.5px;font-weight:800;color:var(--ink)}
-.tcpick .tcs .tb{--ry:-6deg}
-.tcpick .tcs .tb.sel{--ry:-3deg}
-.tcpick .tb.sel{animation:none}
-.tck{position:absolute;top:-9px;right:-7px;z-index:6;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 12px/1 system-ui,sans-serif;color:#fff;text-shadow:none;
-  background:linear-gradient(135deg,#2ee6a6,#12a574);border:2px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.35)}
-.tcreset{margin-top:6px}
+/* ===== Profile -> Customize Tab Design ===== */
+.tcpick h4{margin:18px 0 8px}
+.tccats{display:grid;gap:12px}
+.tccat{position:relative;display:block;width:100%;text-align:left;padding:12px 12px 14px;border-radius:18px;cursor:pointer;color:var(--ink);font:inherit;
+  background:rgba(127,150,160,.12);border:2px solid var(--line);transition:border-color .2s,background .2s,transform .2s}
+.tccat:active{transform:scale(.985)}
+.tccat.sel{border-color:#e7b94a;background:rgba(231,185,74,.14);box-shadow:0 0 0 3px rgba(231,185,74,.18)}
+.tccat b{display:block;font-size:15px;font-weight:800}
+.tccat small{display:block;margin:2px 0 8px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.tcstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px;align-items:center}
+.tcstrip img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.tcmark{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;display:none;place-items:center;font:800 12px/1 system-ui,sans-serif;color:#fff;
+  background:linear-gradient(135deg,#2ee6a6,#12a574);border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.tccat.sel .tcmark{display:grid}
+.tcfr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px}
+.tcfr button{position:relative;display:grid;place-items:center;padding:8px 4px;border-radius:14px;cursor:pointer;color:var(--ink);font:800 12px/1 "Plus Jakarta Sans",system-ui,sans-serif;
+  background:rgba(127,150,160,.12);border:2px solid var(--line);min-height:48px}
+.tcfr button.sel{border-color:#e7b94a;background:rgba(231,185,74,.16)}
+.tcfr button img{display:block;width:100%;height:auto}
+.tcreset{margin-top:14px}
